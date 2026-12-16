@@ -8,7 +8,7 @@ The workflow uploads the ISO and evidence as one Actions artifact. Artifacts exp
 
 ## Limits
 
-- This workflow has not yet been executed against the GitHub repository.
+- The workflow has run successfully on GitHub for the plain Debian version; the EveEm version's first result is recorded in the changelog once it is booted and tested.
 - ISO structure checks cannot replace actual BIOS and UEFI boots.
 - A virtual-machine boot does not replace a test on the Dell Latitude E6510.
 - Do not describe the ISO as a verified release until all release gates in `RELEASE-GATES.md` have passed.
