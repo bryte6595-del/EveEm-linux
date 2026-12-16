@@ -7,4 +7,9 @@
 - The login screen uses the Eclipse wallpaper and the EveEm logo.
 - Build checks now require the EveEm identity and all seven wallpapers inside the image.
 
-Not yet done: the gold-lined panel and dock, the search launcher, quick settings, Chromium and VSCodium, boot splash. None of this has been built or booted yet.
+- New first-login look (applied once per user): top bar with the logo, a centered clock, spaced status icons and a quick settings button; dark panel color; gold-lined dock (Plank) with Files, Chromium, VSCodium, Terminal and Settings pinned.
+- Windows-key search launcher (Rofi) that lists every app and shows a scrollbar; Super+R refreshes the desktop; Super+A opens quick settings (volume, brightness, memory, battery).
+- White DMZ cursor, tap-to-click on touchpads, dark terminal colors.
+- Chromium is the default browser (Firefox removed). VSCodium is installed from its official package source during the build; if that source is unreachable the image is built without it and the log says so.
+
+Not yet done: boot splash, GRUB look, the right-click menu with Refresh. None of this has been built or booted yet: the package names, the Plank dock theme, the first-login setup and the VSCodium step are all unverified until the first cloud build and a boot test.

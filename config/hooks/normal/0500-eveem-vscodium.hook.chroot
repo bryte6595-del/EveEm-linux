@@ -1,0 +1,19 @@
+#!/bin/sh
+# Add the official VSCodium package source and install it.
+# If the source is unreachable the image still builds, without VSCodium, and says so in the build log.
+set -u
+KEYRING=/usr/share/keyrings/vscodium-archive-keyring.gpg
+apt-get install -y --no-install-recommends ca-certificates curl gpg || { echo "EveEm WARNING: could not install curl/gpg; skipping VSCodium"; exit 0; }
+if curl -fsSL https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg | gpg --dearmor > "$KEYRING" && [ -s "$KEYRING" ]; then
+  echo "deb [arch=amd64 signed-by=$KEYRING] https://download.vscodium.com/debs vscodium main" > /etc/apt/sources.list.d/vscodium.list
+  if apt-get update && apt-get install -y --no-install-recommends codium; then
+    echo "EveEm: VSCodium installed"
+  else
+    echo "EveEm WARNING: VSCodium could not be installed"
+    rm -f /etc/apt/sources.list.d/vscodium.list
+  fi
+else
+  echo "EveEm WARNING: could not fetch the VSCodium signing key; skipping VSCodium"
+  rm -f "$KEYRING"
+fi
+exit 0

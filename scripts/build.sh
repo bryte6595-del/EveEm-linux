@@ -52,7 +52,7 @@ sudo podman run --rm --privileged --dns 1.1.1.1 \
         # Remove generated configuration and Live Build generated hook links.
         rm -f ./*.iso
         rm -f config/binary config/bootstrap config/chroot config/common config/source
-        rm -rf config/hooks
+        find config/hooks -type f ! -name '*eveem*' -delete 2>/dev/null || true
 
         # auto/config applies the complete project configuration.
         lb config --validate

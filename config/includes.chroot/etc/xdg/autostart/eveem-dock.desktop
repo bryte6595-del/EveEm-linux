@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=EveEm dock
+Comment=The EveEm dock
+Exec=sh -c "sleep 4; exec plank"
+OnlyShowIn=XFCE;
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

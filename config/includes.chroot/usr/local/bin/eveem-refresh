@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refreshes the desktop (icons and wallpaper), like Refresh in Windows.
+xfdesktop --reload

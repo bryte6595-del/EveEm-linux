@@ -1,0 +1,414 @@
+#!/usr/bin/python3
+# EveEm quick settings: volume, brightness, memory and battery in one small popup.
+# Click the sliders button in the top bar, or press Super+A. Click it again, press Esc or click away to close.
+import glob
+import os
+import re
+import subprocess
+import sys
+import time
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+SYS = os.environ.get("EVEEM_SYSFS", "/sys")
+RUN = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+PIDFILE = os.path.join(RUN, "eveem-quick-settings.pid")
+STAMP = os.path.join(RUN, "eveem-quick-settings.closed")
+PANEL_H = 30
+WIDTH = 330
+
+# --- toggle: a second click closes the popup instead of opening another one ---------------------
+try:
+    with open(PIDFILE) as f:
+        old = int(f.read().strip())
+    if old != os.getpid() and os.path.exists("/proc/%d" % old):
+        os.kill(old, 15)
+        sys.exit(0)
+except (OSError, ValueError):
+    pass
+try:
+    if time.time() - os.path.getmtime(STAMP) < 0.4:  # it just closed because of this very click
+        sys.exit(0)
+except OSError:
+    pass
+with open(PIDFILE, "w") as f:
+    f.write(str(os.getpid()))
+
+
+def sh(cmd, timeout=3):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout
+    except (OSError, subprocess.SubprocessError):
+        return 1, ""
+
+
+# --- volume -------------------------------------------------------------------------------------
+def vol_get():
+    rc, out = sh(["pactl", "get-sink-volume", "@DEFAULT_SINK@"])
+    m = re.search(r"(\d+)%", out) if rc == 0 else None
+    if not m:
+        return None, False
+    rc2, out2 = sh(["pactl", "get-sink-mute", "@DEFAULT_SINK@"])
+    return int(m.group(1)), ("yes" in out2.lower())
+
+
+def vol_set(pct):
+    sh(["pactl", "set-sink-volume", "@DEFAULT_SINK@", "%d%%" % pct])
+
+
+def vol_mute_toggle():
+    sh(["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"])
+
+
+# --- brightness: real backlight if we are allowed to change it, otherwise software dimming ------
+class Brightness:
+    def __init__(self):
+        devs = sorted(glob.glob(SYS + "/class/backlight/*"))
+        # prefer the intel/native one over acpi_video
+        devs.sort(key=lambda d: (0 if "intel" in d else 1, d))
+        self.dev = devs[0] if devs else None
+        self.method = None  # which way worked last time
+        self.soft_output = None
+        self.soft = 1.0
+
+    def read(self):
+        if self.dev:
+            try:
+                cur = int(open(self.dev + "/brightness").read())
+                mx = int(open(self.dev + "/max_brightness").read())
+                if mx > 0:
+                    return max(1, round(100 * cur / mx))
+            except (OSError, ValueError):
+                pass
+        return round(self.soft * 100)
+
+    def _sysfs_value(self, pct):
+        mx = int(open(self.dev + "/max_brightness").read())
+        return max(1, round(mx * pct / 100))
+
+    def set(self, pct):
+        pct = max(5, min(100, int(pct)))
+        if self.dev:
+            val = self._sysfs_value(pct)
+            order = [self.method] if self.method else ["sysfs", "brightnessctl", "helper"]
+            order += [m for m in ("sysfs", "brightnessctl", "helper") if m not in order]
+            for m in order:
+                if m == "sysfs":
+                    try:
+                        with open(self.dev + "/brightness", "w") as f:
+                            f.write(str(val))
+                        self.method = "sysfs"
+                        return "real"
+                    except OSError:
+                        continue
+                if m == "brightnessctl":
+                    rc, _ = sh(["brightnessctl", "-q", "set", "%d%%" % pct])
+                    if rc == 0:
+                        self.method = m
+                        return "real"
+                if m == "helper":
+                    for h in glob.glob("/usr/lib/*/xfce4/powermanager/xfpm-power-backlight-helper") + glob.glob(
+                        "/usr/lib/xfce4/powermanager/xfpm-power-backlight-helper"
+                    ):
+                        rc, _ = sh(["pkexec", h, "--set-brightness", str(val)], timeout=8)
+                        if rc == 0:
+                            self.method = m
+                            return "real"
+        # software fallback: dim the picture with xrandr (works on any screen, never below 30%)
+        if self.soft_output is None:
+            rc, out = sh(["xrandr", "--query"])
+            m = re.search(r"^(\S+) connected", out, re.M)
+            self.soft_output = m.group(1) if m else ""
+        if self.soft_output:
+            self.soft = max(0.3, pct / 100)
+            sh(["xrandr", "--output", self.soft_output, "--brightness", "%.2f" % self.soft])
+            return "software"
+        return "none"
+
+
+# --- memory and battery -------------------------------------------------------------------------
+def mem():
+    info = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            k, v = line.split(":", 1)
+            info[k] = int(v.split()[0])
+    total = info.get("MemTotal", 1)
+    avail = info.get("MemAvailable", info.get("MemFree", 0))
+    return total, total - avail
+
+
+def top_procs(n=3):
+    rc, out = sh(["ps", "-eo", "rss=,comm=", "--sort=-rss"])
+    res = []
+    for line in out.splitlines()[:n]:
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2 and parts[0].isdigit():
+            res.append((parts[1], int(parts[0]) // 1024))
+    return res
+
+
+def battery():
+    for b in sorted(glob.glob(SYS + "/class/power_supply/BAT*")):
+        try:
+            cap = int(open(b + "/capacity").read())
+            st = open(b + "/status").read().strip()
+            return cap, st
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+CSS = b"""
+window.eveem-qs { background-color: rgba(18,27,46,0.97); border: 1px solid #26334D; border-radius: 16px; }
+.eveem-qs label { color: #E6ECF5; font-size: 10pt; }
+.eveem-qs .title { font-weight: bold; font-size: 11pt; }
+.eveem-qs .dim { color: #8FA0BC; font-size: 9pt; }
+.eveem-qs .val { color: #8FA0BC; min-width: 40px; }
+.eveem-qs image { color: #CBD5E6; }
+.eveem-qs button { background: transparent; border: none; box-shadow: none; padding: 2px; min-width: 0; min-height: 0; }
+.eveem-qs button:hover { background: #26334D; border-radius: 8px; }
+.eveem-qs scale trough { background-color: #26334D; min-height: 6px; border-radius: 3px; }
+.eveem-qs scale highlight { background-image: linear-gradient(to right, #4CC9F0, #6C7CFF); border-radius: 3px; min-height: 6px; }
+.eveem-qs scale slider { background: #E6ECF5; border: none; min-width: 16px; min-height: 16px; border-radius: 8px; margin: -5px; }
+.eveem-qs progressbar trough { background-color: #26334D; min-height: 8px; border-radius: 4px; border: none; }
+.eveem-qs progressbar progress { background-image: linear-gradient(to right, #4CC9F0, #6C7CFF); border-radius: 4px; min-height: 8px; border: none; }
+.eveem-qs progressbar.hot progress { background-image: linear-gradient(to right, #F0A64C, #F06C6C); }
+"""
+
+
+class Popup(Gtk.Window):
+    def __init__(self):
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_skip_taskbar_hint(True)
+        self.set_skip_pager_hint(True)
+        self.set_keep_above(True)
+        self.set_default_size(WIDTH, 10)
+        self.get_style_context().add_class("eveem-qs")
+        screen = self.get_screen()
+        vis = screen.get_rgba_visual()
+        if vis is not None:
+            self.set_visual(vis)
+        self.set_app_paintable(True)
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(screen, prov, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+
+        self.bright = Brightness()
+        self._mapped_at = time.time()
+        self._vol_busy = False
+        self._br_timer = None
+        self._vol_timer = None
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        for side in ("top", "bottom", "start", "end"):
+            getattr(box, "set_margin_" + side)(18)
+        self.add(box)
+
+        t = Gtk.Label(label="Quick settings", xalign=0)
+        t.get_style_context().add_class("title")
+        box.pack_start(t, False, False, 0)
+
+        # volume
+        self.vol_btn = Gtk.Button()
+        self.vol_img = Gtk.Image.new_from_icon_name("audio-volume-high-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
+        self.vol_btn.add(self.vol_img)
+        self.vol_btn.connect("clicked", self.on_mute)
+        self.vol_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.vol_scale.set_draw_value(False)
+        self.vol_scale.set_hexpand(True)
+        self.vol_scale.connect("value-changed", self.on_vol)
+        self.vol_lbl = Gtk.Label(label="", xalign=1)
+        self.vol_lbl.get_style_context().add_class("val")
+        box.pack_start(self.row(self.vol_btn, self.vol_scale, self.vol_lbl), False, False, 0)
+        left = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+        left.add_widget(self.vol_btn)
+
+        # brightness
+        bimg = Gtk.Image.new_from_icon_name("display-brightness-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
+        left.add_widget(bimg)
+        self.br_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 5, 100, 1)
+        self.br_scale.set_draw_value(False)
+        self.br_scale.set_hexpand(True)
+        self.br_scale.connect("value-changed", self.on_br)
+        self.br_lbl = Gtk.Label(label="", xalign=1)
+        self.br_lbl.get_style_context().add_class("val")
+        box.pack_start(self.row(bimg, self.br_scale, self.br_lbl), False, False, 0)
+        self.br_note = Gtk.Label(label="", xalign=0)
+        self.br_note.get_style_context().add_class("dim")
+        self.br_note.set_no_show_all(True)
+        box.pack_start(self.br_note, False, False, 0)
+
+        # memory
+        mh = Gtk.Box(spacing=6)
+        ml = Gtk.Label(label="Memory", xalign=0)
+        self.mem_lbl = Gtk.Label(label="", xalign=1)
+        self.mem_lbl.get_style_context().add_class("dim")
+        mh.pack_start(ml, True, True, 0)
+        mh.pack_end(self.mem_lbl, False, False, 0)
+        self.mem_bar = Gtk.ProgressBar()
+        self.top_lbl = Gtk.Label(label="", xalign=0)
+        self.top_lbl.get_style_context().add_class("dim")
+        self.top_lbl.set_line_wrap(True)
+        mbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        mbox.pack_start(mh, False, False, 0)
+        mbox.pack_start(self.mem_bar, False, False, 0)
+        mbox.pack_start(self.top_lbl, False, False, 0)
+        box.pack_start(mbox, False, False, 0)
+
+        # battery
+        self.bat_lbl = Gtk.Label(label="", xalign=0)
+        self.bat_lbl.get_style_context().add_class("dim")
+        self.bat_lbl.set_no_show_all(True)
+        box.pack_start(self.bat_lbl, False, False, 0)
+
+        self.connect("key-press-event", self.on_key)
+        self.connect("focus-out-event", self.on_focus_out)
+        self.connect("destroy", self.on_destroy)
+
+        self.refresh_all()
+        GLib.timeout_add_seconds(2, self.tick)
+
+    @staticmethod
+    def row(left, scale, right):
+        b = Gtk.Box(spacing=10)
+        b.pack_start(left, False, False, 0)
+        b.pack_start(scale, True, True, 0)
+        b.pack_end(right, False, False, 0)
+        return b
+
+    # --- updates ---
+    def refresh_all(self):
+        self._vol_busy = True
+        v, muted = vol_get()
+        if v is None:
+            self.vol_scale.set_sensitive(False)
+            self.vol_btn.set_sensitive(False)
+            self.vol_lbl.set_text("n/a")
+        else:
+            self.vol_scale.set_value(min(v, 100))
+            self.vol_lbl.set_text("%d%%" % v)
+            self.set_vol_icon(v, muted)
+        b = self.bright.read()
+        self.br_scale.set_value(b)
+        self.br_lbl.set_text("%d%%" % b)
+        self._vol_busy = False
+        self.tick()
+        bat = battery()
+        if bat:
+            cap, st = bat
+            word = {"Charging": "charging", "Discharging": "on battery", "Full": "full"}.get(st, st.lower())
+            self.bat_lbl.set_text("Battery %d%%, %s" % (cap, word))
+            self.bat_lbl.show()
+
+    def set_vol_icon(self, v, muted):
+        name = "audio-volume-muted-symbolic" if (muted or v == 0) else (
+            "audio-volume-low-symbolic" if v < 34 else "audio-volume-medium-symbolic" if v < 67 else "audio-volume-high-symbolic")
+        self.vol_img.set_from_icon_name(name, Gtk.IconSize.LARGE_TOOLBAR)
+
+    def tick(self):
+        total, used = mem()
+        frac = used / total if total else 0
+        self.mem_bar.set_fraction(frac)
+        ctx = self.mem_bar.get_style_context()
+        if frac > 0.85:
+            ctx.add_class("hot")
+        else:
+            ctx.remove_class("hot")
+        self.mem_lbl.set_text("%.1f of %.1f GB  (%d%%)" % (used / 1048576, total / 1048576, round(frac * 100)))
+        tp = top_procs()
+        self.top_lbl.set_text("Using most: " + ", ".join("%s %d MB" % (n, m) for n, m in tp) if tp else "")
+        return True
+
+    # --- actions ---
+    def on_vol(self, scale):
+        if self._vol_busy:
+            return
+        val = int(scale.get_value())
+        self.vol_lbl.set_text("%d%%" % val)
+        if self._vol_timer:
+            GLib.source_remove(self._vol_timer)
+        self._vol_timer = GLib.timeout_add(60, self._apply_vol, val)
+
+    def _apply_vol(self, val):
+        self._vol_timer = None
+        vol_set(val)
+        v, muted = vol_get()
+        self.set_vol_icon(val, muted)
+        return False
+
+    def on_mute(self, _b):
+        vol_mute_toggle()
+        v, muted = vol_get()
+        if v is not None:
+            self.set_vol_icon(v, muted)
+
+    def on_br(self, scale):
+        if self._vol_busy:
+            return
+        val = int(scale.get_value())
+        self.br_lbl.set_text("%d%%" % val)
+        if self._br_timer:
+            GLib.source_remove(self._br_timer)
+        self._br_timer = GLib.timeout_add(150, self._apply_br, val)
+
+    def _apply_br(self, val):
+        self._br_timer = None
+        how = self.bright.set(val)
+        if how == "software":
+            self.br_note.set_text("Screen dimming (the real backlight can't be changed from here)")
+            self.br_note.show()
+        elif how == "none":
+            self.br_note.set_text("Couldn't change brightness on this screen")
+            self.br_note.show()
+        else:
+            self.br_note.hide()
+        return False
+
+    # --- window behaviour ---
+    def place(self):
+        display = Gdk.Display.get_default()
+        mon = display.get_primary_monitor() or display.get_monitor(0)
+        geo = mon.get_geometry()
+        w = self.get_allocated_width() or WIDTH
+        self.move(geo.x + geo.width - w - 10, geo.y + PANEL_H + 8)
+
+    def on_key(self, _w, ev):
+        if ev.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def on_focus_out(self, _w, _ev):
+        if time.time() - self._mapped_at > 0.4:
+            self.destroy()
+        return False
+
+    def on_destroy(self, _w):
+        try:
+            with open(STAMP, "w") as f:
+                f.write("x")
+            os.remove(PIDFILE)
+        except OSError:
+            pass
+        Gtk.main_quit()
+
+
+def main():
+    win = Popup()
+    win.show_all()
+    win.place()
+    win.present()
+    GLib.timeout_add(80, lambda: (win.place(), False)[1])
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

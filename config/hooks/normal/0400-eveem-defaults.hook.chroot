@@ -1,0 +1,7 @@
+#!/bin/sh
+# Make Chromium the default web browser for programs that ask the system.
+set -u
+for alt in x-www-browser gnome-www-browser; do
+  update-alternatives --set "$alt" /usr/bin/chromium 2>/dev/null || echo "EveEm: could not set $alt to chromium"
+done
+exit 0

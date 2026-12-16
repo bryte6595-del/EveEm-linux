@@ -27,7 +27,19 @@ done
 sh -n auto/config || fail 'auto/config syntax error'
 sh -n scripts/audit-source.sh || fail 'audit script syntax error'
 sh -n scripts/build.sh || fail 'local build script syntax error'
-sh -n config/includes.chroot/usr/local/bin/eveem-desktop-setup || fail 'desktop setup script syntax error'
+bash -n config/includes.chroot/usr/local/bin/eveem-desktop-setup || fail 'desktop setup script syntax error'
+for f in eveem-launcher eveem-refresh eveem-touchpad; do
+  [ -x config/includes.chroot/usr/local/bin/$f ] || fail "$f missing or not executable"
+  sh -n config/includes.chroot/usr/local/bin/$f || fail "$f syntax error"
+done
+[ -x config/includes.chroot/usr/local/bin/eveem-quick-settings ] || fail 'eveem-quick-settings missing or not executable'
+python3 -m py_compile config/includes.chroot/usr/local/bin/eveem-quick-settings || fail 'eveem-quick-settings syntax error'
+for h in config/hooks/normal/*.hook.chroot; do
+  [ -x "$h" ] || fail "$h is not executable"
+  sh -n "$h" || fail "$h syntax error"
+done
+[ -s config/includes.chroot/usr/share/eveem/rofi/eveem.rasi ] || fail 'launcher theme missing'
+[ -s config/includes.chroot/usr/share/plank/themes/EveEm/dock.theme ] || fail 'dock theme missing'
 bash -n scripts/build-github.sh || fail 'GitHub build script syntax error'
 
 DUPES=$(awk '!/^[[:space:]]*#/ && NF {print $1}' config/package-lists/eveem.list.chroot | sort | uniq -d)

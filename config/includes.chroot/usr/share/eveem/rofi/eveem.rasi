@@ -1,0 +1,70 @@
+* {
+    bg:        #121B2Eff;
+    bg-alt:    #18233Aff;
+    fg:        #E6ECF5ff;
+    fg-dim:    #8FA0BDff;
+    accent:    #4CC9F0ff;
+    line:      #26334Dff;
+    background-color: transparent;
+    text-color: @fg;
+    spacing: 0;
+}
+window {
+    location: center;
+    anchor: center;
+    width: 560px;
+    border: 1px;
+    border-color: #D9B26AAA;
+    border-radius: 16px;
+    background-color: @bg;
+    padding: 10px;
+}
+mainbox {
+    children: [ inputbar, listview ];
+    spacing: 10px;
+}
+inputbar {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: @bg-alt;
+    children: [ prompt, entry ];
+    spacing: 10px;
+}
+prompt {
+    text-color: @accent;
+}
+entry {
+    placeholder: "Search apps, or scroll to browse";
+    placeholder-color: @fg-dim;
+}
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: true;
+    spacing: 2px;
+}
+scrollbar {
+    width: 4px;
+    handle-width: 5px;
+    handle-color: @accent;
+    background-color: @line;
+    border-radius: 6px;
+    margin: 0 0 0 10px;
+}
+element {
+    padding: 8px 12px;
+    border-radius: 10px;
+    spacing: 12px;
+}
+element selected.normal {
+    background-color: @bg-alt;
+    text-color: @fg;
+}
+element-icon {
+    size: 28px;
+}
+element-text {
+    vertical-align: 0.5;
+    highlight: bold #4CC9F0;
+}

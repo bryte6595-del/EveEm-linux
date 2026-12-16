@@ -1,0 +1,10 @@
+#!/bin/sh
+# Turns on tap-to-click and tap-and-drag for every touchpad that uses libinput.
+command -v xinput >/dev/null 2>&1 || exit 0
+for id in $(xinput list --id-only 2>/dev/null); do
+  if xinput list-props "$id" 2>/dev/null | grep -q 'libinput Tapping Enabled ('; then
+    xinput set-prop "$id" 'libinput Tapping Enabled' 1
+    xinput set-prop "$id" 'libinput Tapping Drag Enabled' 1 2>/dev/null
+  fi
+done
+exit 0

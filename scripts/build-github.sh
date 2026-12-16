@@ -31,7 +31,7 @@ printf 'Builder: Debian Trixie container\n' >> build/build-info.txt
 # Remove stale outputs and generated configuration for a clean, reproducible run.
 rm -f ./*.iso build/*.iso build/SHA256SUMS build/boot-report.txt build/live-directory.txt build/filesystem.squashfs
 rm -f config/binary config/bootstrap config/chroot config/common config/source
-rm -rf config/hooks
+find config/hooks -type f ! -name '*eveem*' -delete 2>/dev/null || true
 
 echo "== Configure and build the live system =="
 lb config
@@ -74,6 +74,14 @@ for w in eveem-aurora.svg eveem-orbit.svg eveem-dawn.png eveem-day.png eveem-dus
   unsquashfs -cat build/filesystem.squashfs "usr/share/backgrounds/eveem/$w" >/dev/null || fail "EveEm wallpaper $w is missing from live filesystem."
 done
 unsquashfs -cat build/filesystem.squashfs usr/share/icons/hicolor/scalable/apps/eveem.svg >/dev/null || fail 'EveEm logo is missing from live filesystem.'
+for b in usr/bin/chromium usr/bin/plank usr/bin/rofi; do
+  unsquashfs -cat build/filesystem.squashfs "$b" >/dev/null 2>&1 || fail "$b is missing from live filesystem."
+done
+if unsquashfs -cat build/filesystem.squashfs usr/bin/codium >/dev/null 2>&1; then
+  echo 'VSCodium: present'
+else
+  echo 'WARNING: VSCodium is not in the image (its package source may have been unreachable). The build continues.'
+fi
 unsquashfs -cat build/filesystem.squashfs usr/local/bin/eveem-desktop-setup >/dev/null || fail 'EveEm desktop setup script is missing from live filesystem.'
 unsquashfs -cat build/filesystem.squashfs etc/xdg/autostart/eveem-desktop-setup.desktop >/dev/null || fail 'EveEm desktop autostart entry is missing from live filesystem.'
 

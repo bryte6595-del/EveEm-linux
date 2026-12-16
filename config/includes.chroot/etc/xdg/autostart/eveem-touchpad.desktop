@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EveEm touchpad
+Exec=sh -c "sleep 3; /usr/local/bin/eveem-touchpad"
+OnlyShowIn=XFCE;
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
