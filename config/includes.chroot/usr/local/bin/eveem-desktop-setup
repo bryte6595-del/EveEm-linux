@@ -1,0 +1,109 @@
+#!/bin/bash
+# EveEm first-login setup: applies the EveEm look once per user, so later changes the user makes are kept.
+# To apply it again:  rm ~/.config/eveem/setup-v4.done  and log in again.
+set -u
+
+MARK="$HOME/.config/eveem/setup-v4.done"
+[ -e "$MARK" ] && exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+sleep 2
+mkdir -p "$HOME/.config/eveem"
+
+setx() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" >/dev/null 2>&1 || xfconf-query -c "$1" -p "$2" -t "$3" -s "$4" >/dev/null 2>&1 || true; }
+
+# --- colors, fonts, cursor ------------------------------------------------------------------
+setx xsettings /Net/ThemeName string Arc-Dark
+setx xsettings /Net/IconThemeName string Papirus-Dark
+setx xsettings /Gtk/FontName string "Inter 10"
+setx xsettings /Gtk/CursorThemeName string DMZ-White
+setx xsettings /Gtk/CursorThemeSize int 28
+setx xfwm4 /general/theme string Arc-Dark
+setx xfwm4 /general/title_alignment string center
+setx xfwm4 /general/use_compositing bool true
+
+# --- wallpaper (Eclipse) on every monitor and workspace ----------------------------------------
+WALLPAPER=/usr/share/backgrounds/eveem/eveem-eclipse.svg
+if [ -r "$WALLPAPER" ]; then
+  xfconf-query -c xfce4-desktop -l 2>/dev/null | while IFS= read -r property; do
+    case "$property" in
+      */last-image)
+        xfconf-query -c xfce4-desktop -p "$property" -s "$WALLPAPER" >/dev/null 2>&1 || true
+        base=${property%/last-image}
+        xfconf-query -c xfce4-desktop -p "$base/image-style" --create -t int -s 5 >/dev/null 2>&1 || true
+        ;;
+    esac
+  done
+fi
+
+# --- shortcuts: Super opens the launcher, Super+R refreshes, Super+A opens quick settings ---------
+KS=xfce4-keyboard-shortcuts
+xfconf-query -c "$KS" -p /commands/custom/override -n -t bool -s true >/dev/null 2>&1
+xfconf-query -c "$KS" -p "/commands/custom/Super_L" -n -t string -s /usr/local/bin/eveem-launcher >/dev/null 2>&1
+xfconf-query -c "$KS" -p "/commands/custom/<Super>space" -n -t string -s /usr/local/bin/eveem-launcher >/dev/null 2>&1
+xfconf-query -c "$KS" -p "/commands/custom/<Super>r" -n -t string -s /usr/local/bin/eveem-refresh >/dev/null 2>&1
+xfconf-query -c "$KS" -p "/commands/custom/<Super>a" -n -t string -s /usr/local/bin/eveem-quick-settings >/dev/null 2>&1
+
+# --- dock (Plank) -------------------------------------------------------------------------------
+if command -v dconf >/dev/null 2>&1; then
+  D=/net/launchpad/plank/docks/dock1
+  dconf write $D/position "'bottom'"
+  dconf write $D/alignment "'center'"
+  dconf write $D/theme "'EveEm'"
+  dconf write $D/icon-size 44
+  dconf write $D/hide-mode "'intelligent'"
+  dconf write $D/zoom-enabled false
+  dconf write $D/dock-items "['thunar.dockitem', 'chromium.dockitem', 'codium.dockitem', 'terminal.dockitem', 'settings.dockitem']"
+fi
+
+# --- top bar ------------------------------------------------------------------------------------
+PLUGDIR=/usr/share/xfce4/panel/plugins
+have() { [ -f "$PLUGDIR/$1.desktop" ]; }
+setp() { xfconf-query -c xfce4-panel -p "$1" -n -t "$2" -s "$3" >/dev/null 2>&1; }
+IDS=""
+add() { IDS="$IDS -t int -s $1"; }
+spacer() { setp /plugins/plugin-$1 string separator; setp /plugins/plugin-$1/expand bool false; setp /plugins/plugin-$1/style uint 0; add "$1"; }
+
+if have whiskermenu && have clock; then
+  mkdir -p "$HOME/.config/xfce4/panel"
+  printf '%s\n' 'button-icon=eveem' 'show-button-title=false' 'show-button-icon=true' \
+    'launcher-show-description=false' > "$HOME/.config/xfce4/panel/whiskermenu-71.rc"
+  setp /plugins/plugin-71 string whiskermenu; add 71
+
+  setp /plugins/plugin-72 string separator; setp /plugins/plugin-72/expand bool true; setp /plugins/plugin-72/style uint 0; add 72
+  setp /plugins/plugin-73 string clock
+  setp /plugins/plugin-73/mode uint 2
+  setp /plugins/plugin-73/digital-layout uint 1
+  setp /plugins/plugin-73/digital-time-format string '%a %d %b · %H:%M'; add 73
+  setp /plugins/plugin-74 string separator; setp /plugins/plugin-74/expand bool true; setp /plugins/plugin-74/style uint 0; add 74
+
+  if have statusnotifier; then setp /plugins/plugin-75 string statusnotifier; add 75; fi
+  if have systray; then setp /plugins/plugin-76 string systray; setp /plugins/plugin-76/show-frame bool false; setp /plugins/plugin-76/square-icons bool true; add 76; fi
+  spacer 81
+  if have pulseaudio; then setp /plugins/plugin-77 string pulseaudio; add 77; fi
+  if have power-manager-plugin; then setp /plugins/plugin-78 string power-manager-plugin; add 78; fi
+  if have notification-plugin; then setp /plugins/plugin-79 string notification-plugin; add 79; fi
+  if have launcher; then
+    spacer 82
+    LDIR="$HOME/.config/xfce4/panel/launcher-80"
+    mkdir -p "$LDIR"
+    printf '[Desktop Entry]\nType=Application\nName=Quick settings\nComment=Volume, brightness and memory\nExec=/usr/local/bin/eveem-quick-settings\nIcon=eveem-sliders\nTerminal=false\n' > "$LDIR/eveem-qs.desktop"
+    setp /plugins/plugin-80 string launcher
+    xfconf-query -c xfce4-panel -p /plugins/plugin-80/items -n -a -t string -s eveem-qs.desktop >/dev/null 2>&1
+    setp /plugins/plugin-80/show-label bool false; add 80
+  fi
+
+  # shellcheck disable=SC2086
+  xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -n -a $IDS >/dev/null 2>&1
+  setp /panels/panel-1/position string "p=6;x=0;y=0"
+  setp /panels/panel-1/size uint 30
+  setp /panels/panel-1/dark-mode bool true
+  setp /panels/panel-1/background-style uint 1
+  xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba -n -a -t double -s 0.039 -t double -s 0.063 -t double -s 0.125 -t double -s 0.95 >/dev/null 2>&1
+  (xfce4-panel -r >/dev/null 2>&1 &)
+fi
+
+# --- touchpad -----------------------------------------------------------------------------------
+/usr/local/bin/eveem-touchpad >/dev/null 2>&1 || true
+
+touch "$MARK"
+exit 0

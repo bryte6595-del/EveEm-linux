@@ -2,7 +2,7 @@
 
 ## Why Debian 13 Trixie
 
-Debian 13 is the current Stable major release at project start. Kestrel tracks the stable codename `trixie`, not the moving `stable` alias, so a future Debian release does not silently change the build base.
+Debian 13 is the current Stable major release at project start. EveEm tracks the stable codename `trixie`, not the moving `stable` alias, so a future Debian release does not silently change the build base.
 
 ## Why build in a container
 

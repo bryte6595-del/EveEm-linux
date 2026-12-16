@@ -5,7 +5,7 @@ lightdm-gtk-greeter
 network-manager
 network-manager-applet
 nm-connection-editor
-firefox-esr
+chromium
 thunar-archive-plugin
 file-roller
 pavucontrol
@@ -14,6 +14,18 @@ xfce4-goodies
 arc-theme
 papirus-icon-theme
 fonts-inter
+dmz-cursor-theme
+plank
+rofi
+python3-gi
+gir1.2-gtk-3.0
+xinput
+x11-xserver-utils
+libnotify-bin
+brightnessctl
+pkexec
+polkitd
+dconf-cli
 
 # Live environment and installer
 live-boot
@@ -39,3 +51,4 @@ htop
 
 # Graphics / boot support
 os-prober
+plymouth

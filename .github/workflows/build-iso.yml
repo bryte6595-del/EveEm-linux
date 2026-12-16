@@ -1,4 +1,4 @@
-name: Build Kestrel Linux ISO
+name: Build EveEm ISO
 
 on:
   workflow_dispatch:
@@ -13,13 +13,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      - name: Check out Kestrel source
+      - name: Check out EveEm source
         uses: actions/checkout@v4
 
       - name: Prepare artifact directory
         run: mkdir -p build
 
-      - name: Build Kestrel in Debian 13
+      - name: Build EveEm in Debian 13
         run: |
           docker pull debian:trixie-slim
           docker run --rm --privileged --dns 1.1.1.1 \
@@ -32,7 +32,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kestrel-linux-build
+          name: eveem-build
           path: build/
           if-no-files-found: warn
           retention-days: 14

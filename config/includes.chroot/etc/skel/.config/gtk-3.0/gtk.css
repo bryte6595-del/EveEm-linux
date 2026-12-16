@@ -1,0 +1,4 @@
+/* EveEm: a little breathing room in the top bar, and a gold hairline under it. */
+.xfce4-panel button, .xfce4-panel button.flat {
+  padding-left: 8px; padding-right: 8px; margin-left: 3px; margin-right: 3px; min-width: 0;
+}

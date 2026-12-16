@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=EveEm
+Description=EveEm boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/eveem
+ScriptFile=/usr/share/plymouth/themes/eveem/eveem.script
