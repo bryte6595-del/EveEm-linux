@@ -6,11 +6,8 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'auto/**'
-      - 'config/**'
-      - 'scripts/**'
+      - 'kestrel-linux-github/**'
       - '.github/workflows/build-iso.yml'
-      - 'VERSION'
 
 permissions:
   contents: read
@@ -20,16 +17,16 @@ jobs:
     name: Build Debian 13 live ISO
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+
     steps:
       - name: Check out Kestrel source
         uses: actions/checkout@v4
 
       - name: Build in Debian 13 container
         run: |
-          mkdir -p build
           docker pull debian:trixie-slim
           docker run --rm --privileged --dns 1.1.1.1 \
-            -v "$GITHUB_WORKSPACE:/work" \
+            -v "$GITHUB_WORKSPACE/kestrel-linux-github:/work" \
             -w /work \
             debian:trixie-slim \
             bash scripts/build-github.sh
@@ -39,6 +36,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kestrel-linux-build
-          path: build/
+          path: kestrel-linux-github/build/
           if-no-files-found: warn
           retention-days: 14
+
