@@ -3,7 +3,8 @@ task-xfce-desktop
 lightdm
 lightdm-gtk-greeter
 network-manager
-network-manager-gnome
+network-manager-applet
+nm-connection-editor
 firefox-esr
 thunar-archive-plugin
 file-roller
