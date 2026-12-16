@@ -1,0 +1,40 @@
+# Desktop and core user experience
+task-xfce-desktop
+lightdm
+lightdm-gtk-greeter
+network-manager
+network-manager-gnome
+firefox-esr
+thunar-archive-plugin
+file-roller
+pavucontrol
+xfce4-whiskermenu-plugin
+xfce4-goodies
+arc-theme
+papirus-icon-theme
+fonts-inter
+
+# Live environment and installer
+live-boot
+live-config
+live-config-systemd
+sudo
+
+# Firmware and hardware support
+firmware-linux
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-brcm80211
+firmware-realtek
+firmware-atheros
+firmware-misc-nonfree
+
+# Utilities
+avahi-daemon
+curl
+wget
+vim-tiny
+htop
+
+# Graphics / boot support
+os-prober
