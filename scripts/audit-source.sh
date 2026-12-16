@@ -33,7 +33,12 @@ for f in eveem-launcher eveem-refresh eveem-touchpad; do
   sh -n config/includes.chroot/usr/local/bin/$f || fail "$f syntax error"
 done
 [ -x config/includes.chroot/usr/local/bin/eveem-quick-settings ] || fail 'eveem-quick-settings missing or not executable'
-python3 -m py_compile config/includes.chroot/usr/local/bin/eveem-quick-settings || fail 'eveem-quick-settings syntax error'
+if command -v python3 >/dev/null 2>&1; then
+  python3 -m py_compile config/includes.chroot/usr/local/bin/eveem-quick-settings || fail 'eveem-quick-settings syntax error'
+  rm -rf config/includes.chroot/usr/local/bin/__pycache__
+else
+  echo 'NOTE: python3 not available here; skipping the eveem-quick-settings syntax check'
+fi
 for h in config/hooks/normal/*.hook.chroot; do
   [ -x "$h" ] || fail "$h is not executable"
   sh -n "$h" || fail "$h syntax error"
