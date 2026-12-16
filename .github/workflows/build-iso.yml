@@ -1,4 +1,3 @@
-
 name: Build Kestrel Linux ISO
 
 on:
@@ -13,11 +12,14 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out Kestrel source
+        uses: actions/checkout@v4
 
-      - name: Build Kestrel
+      - name: Prepare artifact directory
+        run: mkdir -p build
+
+      - name: Build Kestrel in Debian 13
         run: |
           docker pull debian:trixie-slim
           docker run --rm --privileged --dns 1.1.1.1 \
@@ -26,7 +28,7 @@ jobs:
             debian:trixie-slim \
             bash build-github.sh
 
-      - name: Upload ISO
+      - name: Upload build logs and ISO
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -34,4 +36,3 @@ jobs:
           path: build/
           if-no-files-found: warn
           retention-days: 14
-
