@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kestrel desktop setup
+Comment=Apply the Kestrel desktop theme and wallpaper
+Exec=/usr/local/bin/kestrel-desktop-setup
+OnlyShowIn=XFCE;
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

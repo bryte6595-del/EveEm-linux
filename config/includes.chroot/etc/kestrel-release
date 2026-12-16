@@ -1,0 +1,5 @@
+Kestrel Linux 0.3.0
+Base: Debian GNU/Linux 13 (Trixie)
+Architecture: amd64
+Desktop: XFCE
+Project: https://github.com/bryte6595-del/kestrel-linux
