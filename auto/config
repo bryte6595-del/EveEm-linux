@@ -20,5 +20,5 @@ lb config noauto \
     --iso-volume "EVEEM" \
     --image-name "eveem-amd64" \
     --memtest none \
-    --bootappend-live "boot=live components username=eveem hostname=eveem" \
+    --bootappend-live "boot=live components quiet splash username=eveem hostname=eveem" \
     "${@}"

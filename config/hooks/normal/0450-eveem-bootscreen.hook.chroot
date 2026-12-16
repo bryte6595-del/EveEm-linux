@@ -1,0 +1,9 @@
+#!/bin/sh
+# Use the EveEm boot screen. Skipped quietly if plymouth is not installed.
+set -u
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme eveem || echo "EveEm: could not set the boot screen theme"
+else
+  echo "EveEm: plymouth is not installed; no boot screen theme set"
+fi
+exit 0

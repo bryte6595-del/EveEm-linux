@@ -12,4 +12,6 @@
 - White DMZ cursor, tap-to-click on touchpads, dark terminal colors.
 - Chromium is the default browser (Firefox removed). VSCodium is installed from its official package source during the build; if that source is unreachable the image is built without it and the log says so.
 
-Not yet done: boot splash, GRUB look, the right-click menu with Refresh. None of this has been built or booted yet: the package names, the Plank dock theme, the first-login setup and the VSCodium step are all unverified until the first cloud build and a boot test.
+- Boot screen (Plymouth): night gradient with the pulsing logo. If it misbehaves, press Esc during boot to see the text, or edit the boot entry in GRUB (press e) and remove `quiet splash`.
+
+Not yet done: the GRUB boot-menu look and the right-click menu with Refresh. None of this has been built or booted yet: the package names, the Plank dock theme, the first-login setup and the VSCodium step are all unverified until the first cloud build and a boot test.
