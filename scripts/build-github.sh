@@ -81,10 +81,6 @@ if unsquashfs -l build/filesystem.squashfs 2>/dev/null | grep -Eq 'squashfs-root
   echo 'VSCodium: present'
 else
   echo 'WARNING: VSCodium is not in the image (its package source may have been unreachable). The build continues.'
-filesystem.squashfs usr/bin/codium >/dev/null 2>&1; then
-  echo 'VSCodium: present'
-else
-  echo 'WARNING: VSCodium is not in the image (its package source may have been unreachable). The build continues.'
 fi
 unsquashfs -cat build/filesystem.squashfs usr/local/bin/eveem-desktop-setup >/dev/null || fail 'EveEm desktop setup script is missing from live filesystem.'
 unsquashfs -cat build/filesystem.squashfs etc/xdg/autostart/eveem-desktop-setup.desktop >/dev/null || fail 'EveEm desktop autostart entry is missing from live filesystem.'
