@@ -1,8 +1,8 @@
 #!/bin/sh
-# Apply Kestrel's desktop identity after XFCE has created its monitor properties.
+# Apply EveEm's desktop identity after XFCE has created its monitor properties.
 set -eu
 
-WALLPAPER=/usr/share/backgrounds/kestrel/kestrel-wallpaper.svg
+WALLPAPER=/usr/share/backgrounds/eveem/eveem-eclipse.svg
 [ -r "$WALLPAPER" ] || exit 0
 command -v xfconf-query >/dev/null 2>&1 || exit 0
 

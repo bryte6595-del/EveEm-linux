@@ -15,10 +15,10 @@ lb config noauto \
     --apt-recommends false \
     --checksums sha256 \
     --ignore-system-defaults \
-    --iso-application "Kestrel Linux Live" \
-    --iso-publisher "Kestrel Linux Project" \
-    --iso-volume "KESTREL_LINUX" \
-    --image-name "kestrel-linux-amd64" \
+    --iso-application "EveEm Live" \
+    --iso-publisher "EveEm Project" \
+    --iso-volume "EVEEM" \
+    --image-name "eveem-amd64" \
     --memtest none \
-    --bootappend-live "boot=live components username=kestrel hostname=kestrel" \
+    --bootappend-live "boot=live components username=eveem hostname=eveem" \
     "${@}"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=EveEm desktop setup
+Comment=Apply the EveEm desktop theme and wallpaper
+Exec=/usr/local/bin/eveem-desktop-setup
+OnlyShowIn=XFCE;
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
