@@ -77,7 +77,8 @@ unsquashfs -cat build/filesystem.squashfs usr/share/icons/hicolor/scalable/apps/
 for b in usr/bin/chromium usr/bin/plank usr/bin/rofi; do
   unsquashfs -cat build/filesystem.squashfs "$b" >/dev/null 2>&1 || fail "$b is missing from live filesystem."
 done
-if unsquashfs -l build/filesystem.squashfs 2>/dev/null | grep -Eq 'squashfs-root/usr/(bin|share/codium)/codium$'; then
+unsquashfs -l build/filesystem.squashfs > build/squashfs-list.txt 2>/dev/null || true
+if grep -Eq 'squashfs-root/usr/(bin|share/codium)/codium$' build/squashfs-list.txt; then
   echo 'VSCodium: present'
 else
   echo 'WARNING: VSCodium is not in the image (its package source may have been unreachable). The build continues.'
@@ -85,7 +86,7 @@ fi
 unsquashfs -cat build/filesystem.squashfs usr/local/bin/eveem-desktop-setup >/dev/null || fail 'EveEm desktop setup script is missing from live filesystem.'
 unsquashfs -cat build/filesystem.squashfs etc/xdg/autostart/eveem-desktop-setup.desktop >/dev/null || fail 'EveEm desktop autostart entry is missing from live filesystem.'
 
-rm -f build/filesystem.squashfs
+rm -f build/filesystem.squashfs build/squashfs-list.txt
 printf 'ISO_BYTES=%s\n' "$ISO_BYTES" >> build/build-info.txt
 sha256sum "$ISO_OUT" | tee build/SHA256SUMS
 
