@@ -60,7 +60,8 @@ else:
         for pkg in ("vlc", "geany", "openttd", "openttd-opengfx", "pychess", "gnuchess", "kcheckers", "gnome-software", "flatpak", "synaptic"):
             check(f"package installed: {pkg}", "PKG_0_END" in run(f"dpkg -s {pkg} >/dev/null 2>&1", "PKG"))
         check("Flathub store source configured (info)", "FH_0_END" in run("flatpak remotes 2>/dev/null | grep -q flathub", "FH"))
-        check("compressed RAM swap active (info)", "ZR_0_END" in run("swapon --show 2>/dev/null | grep -q zram", "ZR"))
+        check("compressed RAM swap active (info)", "ZR_0_END" in run("grep -q zram /proc/swaps", "ZR"))
+        check("every dock launcher points to a real app", "DK_0_END" in run('for f in $HOME/.config/plank/dock1/launchers/*.dockitem; do p=$(sed -n "s|^Launcher=file://||p" "$f"); test -e "$p" || { echo "MISSING $p"; exit 1; }; done', "DK"))
         check("lightdm active", "LDM_0_END" in run("systemctl is-active --quiet lightdm", "LDM"))
         for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
             check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))

@@ -87,8 +87,6 @@ if have whiskermenu && have clock && have launcher; then
   xfconf-query -c xfce4-panel -p /plugins/plugin-71/items -n -a -t string -s eveem-search.desktop >/dev/null 2>&1
   setp /plugins/plugin-71/show-label bool true; add 71
   # The full applications menu (also opened by the Super key) keeps its own small button.
-  printf '%s\n' 'button-icon=view-app-grid-symbolic' 'show-button-title=false' 'show-button-icon=true' \
-    'launcher-show-description=false' > "$HOME/.config/xfce4/panel/whiskermenu-70.rc"
   setp /plugins/plugin-70 string whiskermenu; add 70
   setp /plugins/plugin-72 string separator; setp /plugins/plugin-72/expand bool true; setp /plugins/plugin-72/style uint 0; add 72
 
@@ -112,13 +110,13 @@ if have whiskermenu && have clock && have launcher; then
   SW=$(xrandr --query 2>/dev/null | awk '/ connected/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"x"); print a[1]; exit } }' | head -1)
   SW=${SW:-1280}
   CLOCKPCT=16
-  CX=$(( SW * (100 - CLOCKPCT) / 200 ))
+  CX=$(( SW / 2 ))   # with p=0 (free position) x is the panel centre
   setp /plugins/plugin-73 string clock
   setp /plugins/plugin-73/mode uint 2
   setp /plugins/plugin-73/digital-layout uint 1
   setp /plugins/plugin-73/digital-time-format string '%a %d %b · %H:%M'
   xfconf-query -c xfce4-panel -p /panels -n -a -t int -s 1 -t int -s 2 >/dev/null 2>&1
-  setp /panels/panel-2/position string "p=6;x=$CX;y=0"
+  setp /panels/panel-2/position string "p=0;x=$CX;y=0"
   setp /panels/panel-2/length uint $CLOCKPCT
   setp /panels/panel-2/length-adjust bool false
   setp /panels/panel-2/size uint 30
@@ -139,6 +137,10 @@ if have whiskermenu && have clock && have launcher; then
   # panel to appear, restart it, and start a fresh one if it is still not running afterwards.
   (
     for _ in $(seq 30); do pgrep -u "$(id -u)" -x xfce4-panel >/dev/null && break; sleep 1; done
+    printf '%s\n' 'button-icon=view-app-grid-symbolic' 'show-button-title=false' 'show-button-icon=true' \
+      'launcher-show-description=false' \
+      'favorites=chromium.desktop,com.visualstudio.CodeOSS.desktop,vlc.desktop,geany.desktop,org.gnome.Software.desktop,xfce4-terminal.desktop,thunar.desktop' \
+      > "$HOME/.config/xfce4/panel/whiskermenu-70.rc"
     xfce4-panel -r >/dev/null 2>&1
     sleep 4
     pgrep -u "$(id -u)" -x xfce4-panel >/dev/null || xfce4-panel >/dev/null 2>&1 &
