@@ -18,6 +18,7 @@ def wait_for(pat, sec):
         pump(2)
     return pat in buf
 res = []
+diag = []
 def check(name, ok): res.append(("PASS" if ok else "FAIL", name))
 def run(cmd, tag, sec=20):
     global buf
@@ -39,9 +40,16 @@ else:
             ok = "DESK_0_END" in run("pgrep -u eveem xfce4-session >/dev/null && pgrep -u eveem xfce4-panel >/dev/null", "DESK")
             if not ok: pump(10)
         check("desktop session auto-starts (xfce4-session + xfce4-panel)", ok)
+        if not ok:
+            for c in ("ps -eo user,pid,comm | grep -Ei 'Xorg|lightdm|xfce|greeter' | head -20",
+                      "tail -n 40 /var/log/lightdm/lightdm.log", "tail -n 40 /var/log/lightdm/seat0-greeter.log",
+                      "tail -n 30 /var/log/lightdm/x-0.log", "tail -n 40 /var/log/Xorg.0.log", "journalctl -b -p warning --no-pager | tail -n 40",
+                      "ls /dev/dri; lspci | grep -i vga"):
+                diag.append("$ " + c + "\n" + run(c, "DIAG", 25))
         check("lightdm active", "LDM_0_END" in run("systemctl is-active --quiet lightdm", "LDM"))
         for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
             check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))
 with open(out, "w") as f:
     for r, n in res: f.write(f"{r}: {n}\n")
+    f.write("\n".join(diag))
 sys.exit(0 if all(r == "PASS" for r, n in res if "Plank" not in n) else 1)
