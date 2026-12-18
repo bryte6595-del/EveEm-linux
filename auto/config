@@ -14,6 +14,8 @@ lb config noauto \
     --firmware-chroot true \
     --apt-recommends false \
     --checksums sha256 \
+    --chroot-filesystem squashfs \
+    --chroot-squashfs-compression-type xz \
     --ignore-system-defaults \
     --iso-application "EveEm Live" \
     --iso-publisher "EveEm Project" \
