@@ -51,6 +51,12 @@ else:
             wp = "WP_0_END" in run("grep -q eveem-eclipse /home/eveem/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml", "WP")
             if not wp: pump(10)
         check("EveEm Eclipse wallpaper is applied at first login", wp)
+        check("Wi-Fi helper installed (wpasupplicant)", "PK_0_END" in run("dpkg -s wpasupplicant >/dev/null 2>&1", "PK"))
+        au = False; end = time.time() + (90 if fast else 400)
+        while time.time() < end and not au:
+            au = "AU_0_END" in run("pgrep -u eveem -x pipewire >/dev/null && pgrep -u eveem -x wireplumber >/dev/null", "AU")
+            if not au: pump(10)
+        check("audio server running (pipewire + wireplumber)", au)
         check("lightdm active", "LDM_0_END" in run("systemctl is-active --quiet lightdm", "LDM"))
         for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
             check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))

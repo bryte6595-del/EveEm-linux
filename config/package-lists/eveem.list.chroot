@@ -9,6 +9,15 @@ chromium
 thunar-archive-plugin
 file-roller
 pavucontrol
+# Sound (optional packages are disabled in the build, so the audio stack must be listed)
+pipewire-audio
+pulseaudio-utils
+alsa-utils
+xfce4-pulseaudio-plugin
+# Wi-Fi needs the WPA helper; NetworkManager only recommends it
+wpasupplicant
+iw
+wireless-regdb
 xfce4-whiskermenu-plugin
 xfce4-goodies
 arc-theme

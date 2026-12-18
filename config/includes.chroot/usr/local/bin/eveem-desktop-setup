@@ -49,10 +49,10 @@ fi
 
 command -v xfdesktop >/dev/null 2>&1 && (xfdesktop --reload >/dev/null 2>&1 &)
 
-# --- shortcuts: Super opens the launcher, Super+R refreshes, Super+A opens quick settings ---------
+# --- shortcuts: Super opens the apps menu, Super+Space the search launcher, Super+R refreshes, Super+A opens quick settings ---------
 KS=xfce4-keyboard-shortcuts
 xfconf-query -c "$KS" -p /commands/custom/override -n -t bool -s true >/dev/null 2>&1
-xfconf-query -c "$KS" -p "/commands/custom/Super_L" -n -t string -s /usr/local/bin/eveem-launcher >/dev/null 2>&1
+xfconf-query -c "$KS" -p "/commands/custom/Super_L" -n -t string -s xfce4-popup-whiskermenu >/dev/null 2>&1
 xfconf-query -c "$KS" -p "/commands/custom/<Super>space" -n -t string -s /usr/local/bin/eveem-launcher >/dev/null 2>&1
 xfconf-query -c "$KS" -p "/commands/custom/<Super>r" -n -t string -s /usr/local/bin/eveem-refresh >/dev/null 2>&1
 xfconf-query -c "$KS" -p "/commands/custom/<Super>a" -n -t string -s /usr/local/bin/eveem-quick-settings >/dev/null 2>&1
@@ -77,18 +77,20 @@ IDS=""
 add() { IDS="$IDS -t int -s $1"; }
 spacer() { setp /plugins/plugin-$1 string separator; setp /plugins/plugin-$1/expand bool false; setp /plugins/plugin-$1/style uint 0; add "$1"; }
 
-if have whiskermenu && have clock; then
+if have whiskermenu && have clock && have launcher; then
   mkdir -p "$HOME/.config/xfce4/panel"
-  printf '%s\n' 'button-icon=eveem' 'show-button-title=false' 'show-button-icon=true' \
-    'launcher-show-description=false' > "$HOME/.config/xfce4/panel/whiskermenu-71.rc"
-  setp /plugins/plugin-71 string whiskermenu; add 71
-
+  # Logo + "EveEm" opens the search launcher (Rofi).
+  LDIR1="$HOME/.config/xfce4/panel/launcher-71"
+  mkdir -p "$LDIR1"
+  printf '[Desktop Entry]\nType=Application\nName=EveEm\nComment=Search apps and files\nExec=/usr/local/bin/eveem-launcher\nIcon=eveem\nTerminal=false\n' > "$LDIR1/eveem-search.desktop"
+  setp /plugins/plugin-71 string launcher
+  xfconf-query -c xfce4-panel -p /plugins/plugin-71/items -n -a -t string -s eveem-search.desktop >/dev/null 2>&1
+  setp /plugins/plugin-71/show-label bool true; add 71
+  # The full applications menu (also opened by the Super key) keeps its own small button.
+  printf '%s\n' 'button-icon=view-app-grid-symbolic' 'show-button-title=false' 'show-button-icon=true' \
+    'launcher-show-description=false' > "$HOME/.config/xfce4/panel/whiskermenu-70.rc"
+  setp /plugins/plugin-70 string whiskermenu; add 70
   setp /plugins/plugin-72 string separator; setp /plugins/plugin-72/expand bool true; setp /plugins/plugin-72/style uint 0; add 72
-  setp /plugins/plugin-73 string clock
-  setp /plugins/plugin-73/mode uint 2
-  setp /plugins/plugin-73/digital-layout uint 1
-  setp /plugins/plugin-73/digital-time-format string '%a %d %b · %H:%M'; add 73
-  setp /plugins/plugin-74 string separator; setp /plugins/plugin-74/expand bool true; setp /plugins/plugin-74/style uint 0; add 74
 
   if have statusnotifier; then setp /plugins/plugin-75 string statusnotifier; add 75; fi
   if have systray; then setp /plugins/plugin-76 string systray; setp /plugins/plugin-76/show-frame bool false; setp /plugins/plugin-76/square-icons bool true; add 76; fi
@@ -105,6 +107,26 @@ if have whiskermenu && have clock; then
     xfconf-query -c xfce4-panel -p /plugins/plugin-80/items -n -a -t string -s eveem-qs.desktop >/dev/null 2>&1
     setp /plugins/plugin-80/show-label bool false; add 80
   fi
+
+  # The clock lives on its own small panel, centred on the real screen width, so it is truly in the middle.
+  SW=$(xrandr --query 2>/dev/null | awk '/ connected/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"x"); print a[1]; exit } }' | head -1)
+  SW=${SW:-1280}
+  CLOCKPCT=16
+  CX=$(( SW * (100 - CLOCKPCT) / 200 ))
+  setp /plugins/plugin-73 string clock
+  setp /plugins/plugin-73/mode uint 2
+  setp /plugins/plugin-73/digital-layout uint 1
+  setp /plugins/plugin-73/digital-time-format string '%a %d %b · %H:%M'
+  xfconf-query -c xfce4-panel -p /panels -n -a -t int -s 1 -t int -s 2 >/dev/null 2>&1
+  setp /panels/panel-2/position string "p=6;x=$CX;y=0"
+  setp /panels/panel-2/length uint $CLOCKPCT
+  setp /panels/panel-2/length-adjust bool false
+  setp /panels/panel-2/size uint 30
+  setp /panels/panel-2/dark-mode bool true
+  setp /panels/panel-2/background-style uint 1
+  setp /panels/panel-2/position-locked bool true
+  xfconf-query -c xfce4-panel -p /panels/panel-2/background-rgba -n -a -t double -s 0.039 -t double -s 0.063 -t double -s 0.125 -t double -s 0.95 >/dev/null 2>&1
+  xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids -n -a -t int -s 73 >/dev/null 2>&1
 
   # shellcheck disable=SC2086
   xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -n -a $IDS >/dev/null 2>&1
