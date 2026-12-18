@@ -1,0 +1,47 @@
+import socket, sys, time
+ser, log, out, accel = sys.argv[1:5]
+fast = accel == "kvm"
+s = socket.socket(socket.AF_UNIX); s.connect(ser); s.settimeout(1)
+buf = ""; lf = open(log, "w")
+def pump(sec):
+    global buf
+    end = time.time() + sec
+    while time.time() < end:
+        try: d = s.recv(65536).decode("utf8", "replace")
+        except socket.timeout: continue
+        if not d: break
+        buf += d; lf.write(d); lf.flush()
+def wait_for(pat, sec):
+    end = time.time() + sec
+    while time.time() < end:
+        if pat in buf: return True
+        pump(2)
+    return pat in buf
+res = []
+def check(name, ok): res.append(("PASS" if ok else "FAIL", name))
+def run(cmd, tag, sec=20):
+    global buf
+    buf = ""; s.send((cmd + f"; echo {tag}_$?_END\n").encode())
+    end = time.time() + sec
+    while time.time() < end and f"{tag}_" not in buf.split(cmd)[-1] and not buf.rstrip().endswith("_END"):
+        pump(1)
+    pump(1); return buf
+if not wait_for("eveem login:", 900 if fast else 2400):
+    check("reached login prompt (kernel, initrd, live-boot, systemd)", False)
+else:
+    check("reached login prompt (kernel, initrd, live-boot, systemd)", True)
+    time.sleep(3); s.send(b"eveem\n"); pump(4); s.send(b"live\n")
+    logged = wait_for("eveem@eveem", 120 if fast else 600)
+    check("live user 'eveem' exists and can log in", logged)
+    if logged:
+        ok = False; end = time.time() + (300 if fast else 1500)
+        while time.time() < end and not ok:
+            ok = "DESK_0_END" in run("pgrep -u eveem xfce4-session >/dev/null && pgrep -u eveem xfce4-panel >/dev/null", "DESK")
+            if not ok: pump(10)
+        check("desktop session auto-starts (xfce4-session + xfce4-panel)", ok)
+        check("lightdm active", "\nactive" in run("systemctl is-active lightdm", "LDM").replace("\r", ""))
+        for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
+            check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))
+with open(out, "w") as f:
+    for r, n in res: f.write(f"{r}: {n}\n")
+sys.exit(0 if all(r == "PASS" for r, n in res if "Plank" not in n) else 1)

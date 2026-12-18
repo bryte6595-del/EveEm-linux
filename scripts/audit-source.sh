@@ -58,4 +58,5 @@ fi
 echo 'PASS: required source and branding files present'
 echo 'PASS: shell syntax'
 echo 'PASS: no duplicate package entries'
+grep -q '^user-setup$' config/package-lists/eveem.list.chroot || fail 'user-setup missing: live user would not be created'
 echo 'NOTE: static audit only; it does not build or boot an ISO'
