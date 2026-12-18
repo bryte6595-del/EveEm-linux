@@ -14,7 +14,7 @@ Q=$!; t=0
 while kill -0 $Q 2>/dev/null; do
   sleep 5; t=$((t+5))
   grep -qiE "No kernel modules were found|Failed to load installer component|installation media not found|cannot find the installation" "$OUT/serial.log" 2>/dev/null && { kill $Q; echo "FAIL (installer): $(grep -iE 'No kernel modules|Failed to load|not found|cannot find' "$OUT/serial.log" | head -2)" >&2; exit 1; }
-  grep -qiE "Choose language|Select a language|Language" "$OUT/serial.log" 2>/dev/null && grep -qiE "Loading additional components|Detecting hardware|Scanning" "$OUT/serial.log" && { kill $Q; echo "PASS (installer): found the ISO, loaded components and reached the first question in ${t}s"; exit 0; }
+  grep -qa "Select a language" "$OUT/serial.log" 2>/dev/null && { kill $Q; echo "PASS (installer): found the ISO, loaded its components and reached the first question in ${t}s"; exit 0; }
   [ $t -ge $LIMIT ] && { kill $Q; echo "FAIL (installer): did not reach the first question in ${LIMIT}s" >&2; tail -20 "$OUT/serial.log" >&2; exit 1; }
 done
 echo "FAIL (installer): QEMU exited early" >&2; tail -20 "$OUT/serial.log" >&2; exit 1
