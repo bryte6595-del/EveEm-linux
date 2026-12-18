@@ -39,7 +39,7 @@ else:
             ok = "DESK_0_END" in run("pgrep -u eveem xfce4-session >/dev/null && pgrep -u eveem xfce4-panel >/dev/null", "DESK")
             if not ok: pump(10)
         check("desktop session auto-starts (xfce4-session + xfce4-panel)", ok)
-        check("lightdm active", "\nactive" in run("systemctl is-active lightdm", "LDM").replace("\r", ""))
+        check("lightdm active", "LDM_0_END" in run("systemctl is-active --quiet lightdm", "LDM"))
         for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
             check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))
 with open(out, "w") as f:
