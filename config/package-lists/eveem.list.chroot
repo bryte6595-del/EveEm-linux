@@ -34,8 +34,9 @@ live-config-systemd
 sudo
 
 # Firmware and hardware support
-firmware-linux
-firmware-linux-nonfree
+# Specific firmware only: the firmware-linux meta packages pull in server NIC, NVIDIA and other
+# firmware that adds hundreds of MB and keeps the ISO above GitHub's 2 GiB file limit.
+intel-microcode
 firmware-iwlwifi
 firmware-brcm80211
 firmware-realtek

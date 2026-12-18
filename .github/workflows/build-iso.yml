@@ -42,7 +42,7 @@ jobs:
       - name: Boot test - UEFI
         run: bash scripts/qemu-boot-test.sh uefi build/eveem-amd64.iso build/qemu-uefi
 
-      - name: Publish the ISO as split files on the Releases page
+      - name: Publish the ISO as one file on the Releases page
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -50,21 +50,17 @@ jobs:
           set -euo pipefail
           VERSION=$(cat VERSION)
           TAG="v${VERSION}-build${GITHUB_RUN_NUMBER}"
+          SIZE=$(stat -c %s build/eveem-amd64.iso)
+          # GitHub Releases rejects files of 2 GiB or more.
+          [ "$SIZE" -lt 2147483648 ] || { echo "ISO is $SIZE bytes: too large for one release file"; exit 1; }
           mkdir -p release
-          # Plain files under 2 GiB each: a single zip of the whole ISO fails to extract on some devices.
-          split -b 800M -d -a 2 build/eveem-amd64.iso release/eveem-amd64.iso.part-
-          (cd build && sha256sum eveem-amd64.iso) > release/eveem-amd64.iso.sha256
-          (cd release && sha256sum eveem-amd64.iso.part-*) > release/parts.sha256
+          cp build/eveem-amd64.iso release/
+          (cd release && sha256sum eveem-amd64.iso > eveem-amd64.iso.sha256)
           cat > release-notes.md <<'NOTES'
-          Download **all** the `eveem-amd64.iso.part-NN` files, then join them into one ISO.
+          Download `eveem-amd64.iso` (one file) and write it to a USB stick with an image writer.
 
-          **Linux or Mac:** `cat eveem-amd64.iso.part-* > eveem-amd64.iso`
-
-          **Windows (Command Prompt, in the download folder):**
-          `copy /b eveem-amd64.iso.part-00+eveem-amd64.iso.part-01+eveem-amd64.iso.part-02 eveem-amd64.iso`
-
-          Check the joined file against `eveem-amd64.iso.sha256` (Linux: `sha256sum -c eveem-amd64.iso.sha256`).
-          Then write `eveem-amd64.iso` to a USB stick with an image writer. Untested build: use the live option only, do not install yet.
+          Check it with `eveem-amd64.iso.sha256` (Linux: `sha256sum -c eveem-amd64.iso.sha256`).
+          This build booted automatically in QEMU in both legacy BIOS and UEFI mode before it was published. Use the live option first; do not install yet.
           NOTES
           gh release create "$TAG" release/* \
             --title "EveEm ${VERSION} build ${GITHUB_RUN_NUMBER}" \
