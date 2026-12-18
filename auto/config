@@ -11,7 +11,7 @@ lb config noauto \
     --debian-installer live \
     --debian-installer-gui true \
     --firmware-binary true \
-    --firmware-chroot true \
+    --firmware-chroot false \
     --apt-recommends false \
     --checksums sha256 \
     --chroot-filesystem squashfs \
