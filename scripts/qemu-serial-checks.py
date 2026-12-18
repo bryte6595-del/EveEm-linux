@@ -46,6 +46,11 @@ else:
                       "tail -n 30 /var/log/lightdm/x-0.log", "tail -n 40 /var/log/Xorg.0.log", "journalctl -b -p warning --no-pager | tail -n 40",
                       "ls /dev/dri; lspci | grep -i vga"):
                 diag.append("$ " + c + "\n" + run(c, "DIAG", 25))
+        wp = False; end = time.time() + (120 if fast else 600)
+        while time.time() < end and not wp:
+            wp = "WP_0_END" in run("grep -q eveem-eclipse /home/eveem/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml", "WP")
+            if not wp: pump(10)
+        check("EveEm Eclipse wallpaper is applied at first login", wp)
         check("lightdm active", "LDM_0_END" in run("systemctl is-active --quiet lightdm", "LDM"))
         for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
             check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))

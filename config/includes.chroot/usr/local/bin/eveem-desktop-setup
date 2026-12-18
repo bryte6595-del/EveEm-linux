@@ -24,6 +24,18 @@ setx xfwm4 /general/use_compositing bool true
 # --- wallpaper (Eclipse) on every monitor and workspace ----------------------------------------
 WALLPAPER=/usr/share/backgrounds/eveem/eveem-eclipse.svg
 if [ -r "$WALLPAPER" ]; then
+  # A fresh session has no wallpaper settings for this screen yet, so create them for every
+  # connected output (names like LVDS-1 or eDP-1) and for the generic monitor0, on each workspace.
+  OUTPUTS=$(xrandr --query 2>/dev/null | awk '/ connected/ {print $1}')
+  for mon in $OUTPUTS monitor0; do
+    case "$mon" in monitor0) key=monitor0;; *) key="monitor$mon";; esac
+    for ws in 0 1 2 3; do
+      base="/backdrop/screen0/$key/workspace$ws"
+      xfconf-query -c xfce4-desktop -p "$base/last-image" --create -t string -s "$WALLPAPER" >/dev/null 2>&1 || true
+      xfconf-query -c xfce4-desktop -p "$base/image-style" --create -t int -s 5 >/dev/null 2>&1 || true
+      xfconf-query -c xfce4-desktop -p "$base/color-style" --create -t int -s 0 >/dev/null 2>&1 || true
+    done
+  done
   xfconf-query -c xfce4-desktop -l 2>/dev/null | while IFS= read -r property; do
     case "$property" in
       */last-image)
@@ -34,6 +46,8 @@ if [ -r "$WALLPAPER" ]; then
     esac
   done
 fi
+
+command -v xfdesktop >/dev/null 2>&1 && (xfdesktop --reload >/dev/null 2>&1 &)
 
 # --- shortcuts: Super opens the launcher, Super+R refreshes, Super+A opens quick settings ---------
 KS=xfce4-keyboard-shortcuts
