@@ -37,7 +37,7 @@ else:
     if logged:
         ok = False; end = time.time() + (300 if fast else 1500)
         while time.time() < end and not ok:
-            ok = "DESK_0_END" in run("pgrep -u eveem xfce4-session >/dev/null && pgrep -u eveem xfce4-panel >/dev/null", "DESK")
+            ok = "DESK_0_END" in run("pgrep -u eveem -x xfce4-session >/dev/null && pgrep -u eveem -x xfce4-panel >/dev/null", "DESK")
             if not ok: pump(10)
         check("desktop session auto-starts (xfce4-session + xfce4-panel)", ok)
         if not ok:
