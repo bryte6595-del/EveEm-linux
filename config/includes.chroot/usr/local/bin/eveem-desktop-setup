@@ -66,7 +66,7 @@ if command -v dconf >/dev/null 2>&1; then
   dconf write $D/icon-size 44
   dconf write $D/hide-mode "'intelligent'"
   dconf write $D/zoom-enabled false
-  dconf write $D/dock-items "['thunar.dockitem', 'chromium.dockitem', 'codium.dockitem', 'terminal.dockitem', 'settings.dockitem']"
+  dconf write $D/dock-items "['thunar.dockitem', 'chromium.dockitem', 'codium.dockitem', 'vlc.dockitem', 'software.dockitem', 'terminal.dockitem', 'settings.dockitem']"
 fi
 
 # --- top bar ------------------------------------------------------------------------------------

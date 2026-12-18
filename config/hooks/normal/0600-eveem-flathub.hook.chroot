@@ -1,0 +1,8 @@
+#!/bin/sh
+# Add the Flathub store so the Software app can offer thousands of extra apps. Non-fatal if offline.
+set -u
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    || echo "EveEm: could not add Flathub (no network at build time); users can add it later."
+fi
+exit 0

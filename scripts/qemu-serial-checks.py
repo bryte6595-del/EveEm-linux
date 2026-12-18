@@ -57,10 +57,14 @@ else:
             au = "AU_0_END" in run("pgrep -u eveem -x pipewire >/dev/null && pgrep -u eveem -x wireplumber >/dev/null", "AU")
             if not au: pump(10)
         check("audio server running (pipewire + wireplumber)", au)
+        for pkg in ("vlc", "geany", "openttd", "openttd-opengfx", "pychess", "gnuchess", "kcheckers", "gnome-software", "flatpak", "synaptic"):
+            check(f"package installed: {pkg}", "PKG_0_END" in run(f"dpkg -s {pkg} >/dev/null 2>&1", "PKG"))
+        check("Flathub store source configured (info)", "FH_0_END" in run("flatpak remotes 2>/dev/null | grep -q flathub", "FH"))
+        check("compressed RAM swap active (info)", "ZR_0_END" in run("swapon --show 2>/dev/null | grep -q zram", "ZR"))
         check("lightdm active", "LDM_0_END" in run("systemctl is-active --quiet lightdm", "LDM"))
         for what, cmd in (("Plank dock running", "pgrep -u eveem plank"), ("Chromium installed", "test -x /usr/bin/chromium"), ("VSCodium installed", "command -v codium")):
             check(what, "W_0_END" in run(cmd + " >/dev/null", "W"))
 with open(out, "w") as f:
     for r, n in res: f.write(f"{r}: {n}\n")
     f.write("\n".join(diag))
-sys.exit(0 if all(r == "PASS" for r, n in res if "Plank" not in n) else 1)
+sys.exit(0 if all(r == "PASS" for r, n in res if "Plank" not in n and "(info)" not in n) else 1)

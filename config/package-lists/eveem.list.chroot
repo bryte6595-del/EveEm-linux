@@ -52,6 +52,30 @@ firmware-realtek
 firmware-atheros
 firmware-misc-nonfree
 
+# Apps: media, code, games
+vlc
+geany
+openttd
+openttd-opengfx
+openttd-opensfx
+openttd-openmsx
+pychess
+gnuchess
+kcheckers
+
+# Software store (apps from Debian and from Flathub) and a lighter classic package manager
+gnome-software
+gnome-software-plugin-flatpak
+flatpak
+packagekit
+appstream
+synaptic
+xdg-desktop-portal-gtk
+
+# Keeps memory use low on small machines
+systemd-zram-generator
+earlyoom
+
 # Utilities
 avahi-daemon
 curl
