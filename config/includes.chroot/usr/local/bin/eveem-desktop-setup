@@ -99,7 +99,14 @@ if have whiskermenu && have clock; then
   setp /panels/panel-1/dark-mode bool true
   setp /panels/panel-1/background-style uint 1
   xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba -n -a -t double -s 0.039 -t double -s 0.063 -t double -s 0.125 -t double -s 0.95 >/dev/null 2>&1
-  (xfce4-panel -r >/dev/null 2>&1 &)
+  # Reload the panel, but never leave the desktop without one: wait for the session's own
+  # panel to appear, restart it, and start a fresh one if it is still not running afterwards.
+  (
+    for _ in $(seq 30); do pgrep -u "$(id -u)" -x xfce4-panel >/dev/null && break; sleep 1; done
+    xfce4-panel -r >/dev/null 2>&1
+    sleep 4
+    pgrep -u "$(id -u)" -x xfce4-panel >/dev/null || xfce4-panel >/dev/null 2>&1 &
+  ) >/dev/null 2>&1 &
 fi
 
 # --- touchpad -----------------------------------------------------------------------------------

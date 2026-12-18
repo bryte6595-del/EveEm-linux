@@ -86,6 +86,25 @@ fi
 unsquashfs -cat build/filesystem.squashfs usr/local/bin/eveem-desktop-setup >/dev/null || fail 'EveEm desktop setup script is missing from live filesystem.'
 unsquashfs -cat build/filesystem.squashfs etc/xdg/autostart/eveem-desktop-setup.desktop >/dev/null || fail 'EveEm desktop autostart entry is missing from live filesystem.'
 
+unsquashfs -cat build/filesystem.squashfs var/lib/dpkg/status > build/dpkg-status.txt 2>/dev/null || fail 'Cannot read the package database from the live filesystem.'
+grep -Eq '^Package: user-setup$' build/dpkg-status.txt || fail 'user-setup is not installed: live-config would not create the live user.'
+rm -f build/dpkg-status.txt
+
+# Every kernel/initrd referenced by the GRUB menu must exist on the ISO.
+xorriso -osirrox on -indev "$ISO_OUT" -extract /boot/grub/grub.cfg build/grub.cfg >/dev/null 2>&1 || fail 'Cannot read /boot/grub/grub.cfg from the ISO.'
+xorriso -indev "$ISO_OUT" -find / -type f > build/iso-files.txt 2>/dev/null
+REFS=$(grep -E '^[[:space:]]*(linux|initrd)[[:space:]]' build/grub.cfg | awk '{print $2}' | grep '^/' | sort -u)
+[ -n "$REFS" ] || fail 'grub.cfg references no kernel or initrd.'
+for f in $REFS; do grep -Fxq "'$f'" build/iso-files.txt || fail "grub.cfg references $f but it is not on the ISO."; done
+echo "GRUB references verified: $(echo $REFS | wc -w) files exist"
+# Installer: its kernel version must match the module packages shipped on the ISO.
+xorriso -osirrox on -indev "$ISO_OUT" -extract /install/gtk/vmlinuz build/di-vmlinuz >/dev/null 2>&1 || fail 'Installer kernel missing.'
+DI_VER=$(file -b build/di-vmlinuz | grep -oE 'version [0-9][^ ]*' | awk '{print $2}')
+[ -n "$DI_VER" ] || fail 'Cannot read the installer kernel version.'
+grep -Fq "ext4-modules-${DI_VER}-di" build/iso-files.txt || fail "Installer kernel is $DI_VER but the ISO has no matching udeb modules."
+echo "Installer kernel $DI_VER matches the udeb modules on the ISO"
+rm -f build/di-vmlinuz
+
 rm -f build/filesystem.squashfs build/squashfs-list.txt
 printf 'ISO_BYTES=%s\n' "$ISO_BYTES" >> build/build-info.txt
 sha256sum "$ISO_OUT" | tee build/SHA256SUMS

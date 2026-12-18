@@ -52,3 +52,6 @@ htop
 # Graphics / boot support
 os-prober
 plymouth
+
+# Needed by live-config to create the live user (apt recommends are disabled)
+user-setup

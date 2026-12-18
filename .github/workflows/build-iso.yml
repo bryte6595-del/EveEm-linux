@@ -30,6 +30,18 @@ jobs:
             debian:trixie-slim \
             bash build-github.sh
 
+      - name: Install QEMU for boot tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 ovmf socat python3-pil
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+
+      - name: Boot test - legacy BIOS
+        run: bash scripts/qemu-boot-test.sh bios build/eveem-amd64.iso build/qemu-bios
+
+      - name: Boot test - UEFI
+        run: bash scripts/qemu-boot-test.sh uefi build/eveem-amd64.iso build/qemu-uefi
+
       - name: Publish the ISO as split files on the Releases page
         if: success()
         env:
