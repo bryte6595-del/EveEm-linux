@@ -191,6 +191,8 @@ class Popup(Gtk.Window):
         self.set_skip_pager_hint(True)
         self.set_keep_above(True)
         self.set_default_size(WIDTH, 10)
+        self.set_size_request(WIDTH, -1)
+        self.connect("size-allocate", lambda *_: self.place())
         self.get_style_context().add_class("eveem-qs")
         screen = self.get_screen()
         vis = screen.get_rgba_visual()
@@ -410,8 +412,8 @@ class Popup(Gtk.Window):
         display = Gdk.Display.get_default()
         mon = display.get_primary_monitor() or display.get_monitor(0)
         geo = mon.get_geometry()
-        w = self.get_allocated_width() or WIDTH
-        self.move(geo.x + geo.width - w - 10, geo.y + PANEL_H + 8)
+        w = max(self.get_allocated_width(), self.get_preferred_width()[0], WIDTH)
+        self.move(max(geo.x, geo.x + geo.width - w - 10), geo.y + PANEL_H + 8)
 
     def on_key(self, _w, ev):
         if ev.keyval == Gdk.KEY_Escape:
