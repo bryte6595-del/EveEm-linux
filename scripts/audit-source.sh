@@ -6,7 +6,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 [ -x auto/config ] || fail 'auto/config missing or not executable'
 [ -f config/package-lists/eveem.list.chroot ] || fail 'package list missing'
-[ -s config/includes.chroot/usr/share/backgrounds/eveem/eveem-eclipse.svg ] || fail 'wallpaper missing'
+[ -s config/includes.chroot/usr/share/backgrounds/eveem/eveem-ridgeline.jpg ] || fail 'wallpaper missing'
 [ -s config/includes.chroot/usr/share/icons/hicolor/scalable/apps/eveem.svg ] || fail 'logo missing'
 [ -s config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml ] || fail 'XFCE desktop defaults missing'
 [ -s config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml ] || fail 'XFCE theme defaults missing'
@@ -14,11 +14,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 [ -s config/includes.chroot/etc/xdg/autostart/eveem-desktop-setup.desktop ] || fail 'EveEm desktop autostart entry missing'
 [ -s config/includes.chroot/etc/eveem-release ] || fail 'EveEm release marker missing'
 [ -s config/includes.chroot/etc/os-release ] || fail 'EveEm os-release missing'
-for w in eclipse aurora orbit; do
-  [ -s config/includes.chroot/usr/share/backgrounds/eveem/eveem-$w.svg ] || fail "wallpaper $w missing"
-done
-for w in dawn day dusk night; do
-  [ -s config/includes.chroot/usr/share/backgrounds/eveem/eveem-$w.png ] || fail "wallpaper $w missing"
+for w in ridgeline aurora eclipse haze; do
+  [ -s config/includes.chroot/usr/share/backgrounds/eveem/eveem-$w.jpg ] || fail "wallpaper $w missing"
 done
 [ -s config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf ] || fail 'LightDM branding missing'
 [ -s .github/workflows/build-iso.yml ] || fail 'GitHub Actions workflow missing'

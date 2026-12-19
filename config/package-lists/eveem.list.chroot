@@ -9,6 +9,15 @@ chromium
 thunar-archive-plugin
 file-roller
 pavucontrol
+# Sound (optional packages are disabled in the build, so the audio stack must be listed)
+pipewire-audio
+pulseaudio-utils
+alsa-utils
+xfce4-pulseaudio-plugin
+# Wi-Fi needs the WPA helper; NetworkManager only recommends it
+wpasupplicant
+iw
+wireless-regdb
 xfce4-whiskermenu-plugin
 xfce4-goodies
 arc-theme
@@ -42,6 +51,30 @@ firmware-brcm80211
 firmware-realtek
 firmware-atheros
 firmware-misc-nonfree
+
+# Apps: media, code, games
+vlc
+geany
+openttd
+openttd-opengfx
+openttd-opensfx
+openttd-openmsx
+pychess
+gnuchess
+kcheckers
+
+# Software store (apps from Debian and from Flathub) and a lighter classic package manager
+gnome-software
+gnome-software-plugin-flatpak
+flatpak
+packagekit
+appstream
+synaptic
+xdg-desktop-portal-gtk
+
+# Keeps memory use low on small machines
+systemd-zram-generator
+earlyoom
 
 # Utilities
 avahi-daemon

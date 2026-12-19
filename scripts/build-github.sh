@@ -69,8 +69,8 @@ grep -Fq 'VERSION_CODENAME=trixie' <<< "$OS_RELEASE" || fail 'Live filesystem is
 grep -Fq 'ID_LIKE=debian' <<< "$OS_RELEASE" || fail 'Live filesystem is not declared as Debian-based.'
 grep -Fq 'NAME="EveEm"' <<< "$OS_RELEASE" || fail 'Live filesystem os-release is not EveEm.'
 
-unsquashfs -cat build/filesystem.squashfs usr/share/backgrounds/eveem/eveem-eclipse.svg >/dev/null || fail 'EveEm wallpaper is missing from live filesystem.'
-for w in eveem-aurora.svg eveem-orbit.svg eveem-dawn.png eveem-day.png eveem-dusk.png eveem-night.png; do
+unsquashfs -cat build/filesystem.squashfs usr/share/backgrounds/eveem/eveem-ridgeline.jpg >/dev/null || fail 'EveEm wallpaper is missing from live filesystem.'
+for w in eveem-aurora.jpg eveem-eclipse.jpg eveem-haze.jpg; do
   unsquashfs -cat build/filesystem.squashfs "usr/share/backgrounds/eveem/$w" >/dev/null || fail "EveEm wallpaper $w is missing from live filesystem."
 done
 unsquashfs -cat build/filesystem.squashfs usr/share/icons/hicolor/scalable/apps/eveem.svg >/dev/null || fail 'EveEm logo is missing from live filesystem.'
@@ -93,6 +93,11 @@ rm -f build/dpkg-status.txt
 # Every kernel/initrd referenced by the GRUB menu must exist on the ISO.
 xorriso -osirrox on -indev "$ISO_OUT" -extract /boot/grub/grub.cfg build/grub.cfg >/dev/null 2>&1 || fail 'Cannot read /boot/grub/grub.cfg from the ISO.'
 xorriso -indev "$ISO_OUT" -find / -type f > build/iso-files.txt 2>/dev/null
+xorriso -osirrox on -indev "$ISO_OUT" -extract /boot/grub/live-theme/theme.txt build/grub-theme.txt >/dev/null 2>&1 || fail 'GRUB theme missing from the ISO.'
+grep -Fq '#D9B26A' build/grub-theme.txt || fail 'GRUB theme is not the EveEm theme.'
+
+xorriso -osirrox on -indev "$ISO_OUT" -extract /boot/grub/splash.png build/splash.png >/dev/null 2>&1
+cmp -s build/splash.png config/bootloaders/grub-pc/splash.png || fail 'GRUB splash on the ISO is not the EveEm splash.'
 REFS=$(grep -E '^[[:space:]]*(linux|initrd)[[:space:]]' build/grub.cfg | awk '{print $2}' | grep '^/' | sort -u)
 [ -n "$REFS" ] || fail 'grub.cfg references no kernel or initrd.'
 for f in $REFS; do grep -Fxq "'$f'" build/iso-files.txt || fail "grub.cfg references $f but it is not on the ISO."; done

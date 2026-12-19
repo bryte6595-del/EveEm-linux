@@ -33,7 +33,7 @@ jobs:
       - name: Install QEMU for boot tests
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-x86 ovmf socat python3-pil
+          sudo apt-get install -y -qq qemu-system-x86 ovmf socat python3-pil xorriso
           sudo chmod 666 /dev/kvm 2>/dev/null || true
 
       - name: Boot test - legacy BIOS
@@ -41,6 +41,9 @@ jobs:
 
       - name: Boot test - UEFI
         run: bash scripts/qemu-boot-test.sh uefi build/eveem-amd64.iso build/qemu-uefi
+
+      - name: Boot test - installer finds its components on the ISO
+        run: bash scripts/qemu-installer-test.sh build/eveem-amd64.iso build/qemu-installer
 
       - name: Publish the ISO as one file on the Releases page
         if: success()

@@ -191,6 +191,8 @@ class Popup(Gtk.Window):
         self.set_skip_pager_hint(True)
         self.set_keep_above(True)
         self.set_default_size(WIDTH, 10)
+        self.set_size_request(WIDTH, -1)
+        self.connect("size-allocate", lambda *_: self.place())
         self.get_style_context().add_class("eveem-qs")
         screen = self.get_screen()
         vis = screen.get_rgba_visual()
@@ -273,8 +275,13 @@ class Popup(Gtk.Window):
         self.connect("focus-out-event", self.on_focus_out)
         self.connect("destroy", self.on_destroy)
 
+        self._drag = False
+        for sc in (self.vol_scale, self.br_scale):
+            sc.connect("button-press-event", self._drag_on)
+            sc.connect("button-release-event", self._drag_off)
         self.refresh_all()
-        GLib.timeout_add_seconds(2, self.tick)
+        GLib.timeout_add_seconds(1, self.tick)        # memory bar: live, every second
+        GLib.timeout_add(400, self.sync_sliders)      # sliders follow keyboard keys and other apps
 
     @staticmethod
     def row(left, scale, right):
@@ -308,6 +315,34 @@ class Popup(Gtk.Window):
             self.bat_lbl.set_text("Battery %d%%, %s" % (cap, word))
             self.bat_lbl.show()
 
+    def _drag_on(self, *_a):
+        self._drag = True
+        return False
+
+    def _drag_off(self, *_a):
+        self._drag = False
+        return False
+
+    def sync_sliders(self):
+        """Keep both sliders in step with the real volume and brightness while the popup is open."""
+        if self._drag or self._vol_timer or self._br_timer:
+            return True
+        self._vol_busy = True
+        try:
+            v, muted = vol_get()
+            if v is not None:
+                if int(self.vol_scale.get_value()) != min(v, 100):
+                    self.vol_scale.set_value(min(v, 100))
+                self.vol_lbl.set_text("%d%%" % v)
+                self.set_vol_icon(v, muted)
+            b = self.bright.read()
+            if int(self.br_scale.get_value()) != b:
+                self.br_scale.set_value(b)
+            self.br_lbl.set_text("%d%%" % b)
+        finally:
+            self._vol_busy = False
+        return True
+
     def set_vol_icon(self, v, muted):
         name = "audio-volume-muted-symbolic" if (muted or v == 0) else (
             "audio-volume-low-symbolic" if v < 34 else "audio-volume-medium-symbolic" if v < 67 else "audio-volume-high-symbolic")
@@ -335,7 +370,7 @@ class Popup(Gtk.Window):
         self.vol_lbl.set_text("%d%%" % val)
         if self._vol_timer:
             GLib.source_remove(self._vol_timer)
-        self._vol_timer = GLib.timeout_add(60, self._apply_vol, val)
+        self._vol_timer = GLib.timeout_add(30, self._apply_vol, val)
 
     def _apply_vol(self, val):
         self._vol_timer = None
@@ -357,7 +392,7 @@ class Popup(Gtk.Window):
         self.br_lbl.set_text("%d%%" % val)
         if self._br_timer:
             GLib.source_remove(self._br_timer)
-        self._br_timer = GLib.timeout_add(150, self._apply_br, val)
+        self._br_timer = GLib.timeout_add(40, self._apply_br, val)
 
     def _apply_br(self, val):
         self._br_timer = None
@@ -377,8 +412,8 @@ class Popup(Gtk.Window):
         display = Gdk.Display.get_default()
         mon = display.get_primary_monitor() or display.get_monitor(0)
         geo = mon.get_geometry()
-        w = self.get_allocated_width() or WIDTH
-        self.move(geo.x + geo.width - w - 10, geo.y + PANEL_H + 8)
+        w = max(self.get_allocated_width(), self.get_preferred_width()[0], WIDTH)
+        self.move(max(geo.x, geo.x + geo.width - w - 10), geo.y + PANEL_H + 8)
 
     def on_key(self, _w, ev):
         if ev.keyval == Gdk.KEY_Escape:
