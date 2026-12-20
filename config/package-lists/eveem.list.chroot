@@ -79,6 +79,9 @@ earlyoom
 # Utilities
 avahi-daemon
 curl
+ca-certificates
+openssl
+gnupg
 wget
 vim-tiny
 htop

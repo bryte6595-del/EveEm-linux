@@ -1,0 +1,12 @@
+[Unit]
+Description=EveEm first boot setup (installed system only)
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/var/lib/eveem/firstboot.done
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/eveem-firstboot
+
+[Install]
+WantedBy=multi-user.target

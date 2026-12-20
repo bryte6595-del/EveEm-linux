@@ -45,6 +45,9 @@ jobs:
       - name: Boot test - installer finds its components on the ISO
         run: bash scripts/qemu-installer-test.sh build/eveem-amd64.iso build/qemu-installer
 
+      - name: Full install test - install to a blank disk and inspect the result
+        run: sudo bash scripts/qemu-install-test.sh build/eveem-amd64.iso build/qemu-install
+
       - name: Publish the ISO as one file on the Releases page
         if: success()
         env:

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Runs once on an INSTALLED EveEm system (never on the live USB).
+# Points apt at the Debian archive so updates work, and keeps all downloading manual
+# (nothing is fetched in the background; the person chooses when to update).
+set -u
+mkdir -p /var/lib/eveem
+[ -f /etc/apt/sources.list ] && sed -i 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list
+cat > /etc/apt/sources.list.d/debian.sources <<'SRC'
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+SRC
+cat > /etc/apt/apt.conf.d/20eveem-manual <<'CONF'
+APT::Periodic::Update-Package-Lists "0";
+APT::Periodic::Unattended-Upgrade "0";
+CONF
+touch /var/lib/eveem/firstboot.done

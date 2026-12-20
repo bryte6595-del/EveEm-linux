@@ -1,0 +1,10 @@
+#!/bin/sh
+# Copy the EveEm boot theme next to GRUB's files (so it works with a separate /boot) and enable it.
+set -e
+mkdir -p /boot/grub/themes/eveem
+cp -f /usr/share/grub/themes/eveem/theme.txt /usr/share/grub/themes/eveem/splash.png /boot/grub/themes/eveem/ 2>/dev/null || exit 0
+cat <<'CFG'
+insmod gfxterm
+insmod png
+set theme=${prefix}/themes/eveem/theme.txt
+CFG

@@ -8,6 +8,8 @@ if curl -fsSL https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pu
   echo "deb [arch=amd64 signed-by=$KEYRING] https://download.vscodium.com/debs vscodium main" > /etc/apt/sources.list.d/vscodium.list
   if apt-get update && apt-get install -y --no-install-recommends codium; then
     echo "EveEm: VSCodium installed"
+    # Mark as manually installed so the installer does not auto-remove them from the installed system.
+    apt-mark manual codium ca-certificates openssl curl gpg >/dev/null 2>&1 || true
   else
     echo "EveEm WARNING: VSCodium could not be installed"
     rm -f /etc/apt/sources.list.d/vscodium.list
