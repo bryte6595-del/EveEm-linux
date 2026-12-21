@@ -1,0 +1,12 @@
+#!/bin/sh
+# live-build lists every package installed by a hook (VSCodium, its certificates, ...) in
+# live/filesystem.packages-remove, and the installer purges that list from the installed system.
+# These packages are meant to stay, so take them off the removal list.
+set -u
+for f in binary/live/filesystem.packages-remove live/filesystem.packages-remove; do
+  if [ -f "$f" ]; then
+    sed -i -E '/^(codium|ca-certificates|openssl|curl|gpg|gnupg)([[:space:]]|$)/d' "$f"
+    echo "EveEm: trimmed $f:"; cat "$f"
+  fi
+done
+exit 0

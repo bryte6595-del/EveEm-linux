@@ -82,7 +82,7 @@ if have whiskermenu && have clock && have launcher; then
   # Logo + "EveEm" opens the search launcher (Rofi).
   LDIR1="$HOME/.config/xfce4/panel/launcher-71"
   mkdir -p "$LDIR1"
-  printf '[Desktop Entry]\nType=Application\nName=EveEm\nComment=Search apps and files\nExec=/usr/local/bin/eveem-launcher\nIcon=/usr/share/icons/hicolor/scalable/apps/eveem.svg\nTerminal=false\n' > "$LDIR1/eveem-search.desktop"
+  printf '[Desktop Entry]\nType=Application\nName=EveEm\nComment=Search apps and files\nExec=/usr/local/bin/eveem-launcher\nIcon=/usr/share/icons/hicolor/scalable/apps/eveem-mark.svg\nTerminal=false\n' > "$LDIR1/eveem-search.desktop"
   setp /plugins/plugin-71 string launcher
   xfconf-query -c xfce4-panel -p /plugins/plugin-71/items -n -a -t string -s eveem-search.desktop >/dev/null 2>&1
   setp /plugins/plugin-71/show-label bool true; add 71
