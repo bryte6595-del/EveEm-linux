@@ -45,6 +45,15 @@ LIMIT=$([ "$ACCEL" = kvm ] && echo 1500 || echo 6000)
 timeout "$LIMIT" qemu-system-x86_64 -machine "pc,accel=$ACCEL" -cpu $CPU -smp 2 -m 2048 -cdrom "$ISO" -drive file="$OUT/disk.img",format=raw,if=ide \
   -kernel "$OUT/vmlinuz" -initrd "$OUT/initrd-pre.gz" -append "console=ttyS0,115200 auto=true priority=critical" \
   -display none -serial "file:$OUT/serial.log" -no-reboot >"$OUT/qemu.log" 2>&1 || { tail -c 1500 "$OUT/serial.log" >&2; fail "installer did not finish (timeout or crash)"; }
+# Boot the INSTALLED disk once, shut it down cleanly, then look at what first boot did.
+rm -f "$OUT/mon.sock"
+qemu-system-x86_64 -machine "pc,accel=$ACCEL" -cpu $CPU -smp 2 -m 2048 -drive file="$OUT/disk.img",format=raw,if=ide \
+  -display none -serial "file:$OUT/boot-serial.log" -monitor "unix:$OUT/mon.sock,server,nowait" -no-reboot >"$OUT/qemu-boot.log" 2>&1 &
+QPID=$!
+sleep $([ "$ACCEL" = kvm ] && echo 100 || echo 600)
+echo system_powerdown | socat - "UNIX-CONNECT:$OUT/mon.sock" >/dev/null 2>&1 || true
+for _ in $(seq 60); do kill -0 $QPID 2>/dev/null || break; sleep 2; done
+kill $QPID 2>/dev/null || true; wait $QPID 2>/dev/null || true
 LOOP=$(losetup -fP --show "$OUT/disk.img"); MNT="$OUT/mnt"; mkdir -p "$MNT"
 trap 'umount "$MNT" 2>/dev/null || true; losetup -d "$LOOP" 2>/dev/null || true' EXIT
 mount -o ro "${LOOP}p1" "$MNT" || fail "installed root partition would not mount"
@@ -62,4 +71,8 @@ chk "GRUB theme installed" test -s "$MNT/boot/grub/themes/eveem/theme.txt"
 chk "quiet splash on the installed kernel line" grep -q 'quiet splash' "$MNT/boot/grub/grub.cfg"
 chk "first-boot service present" test -e "$MNT/etc/systemd/system/multi-user.target.wants/eveem-firstboot.service"
 chk "tester user exists" grep -q '^tester:' "$MNT/etc/passwd"
+chk "first boot ran on the installed system" test -f "$MNT/var/lib/eveem/firstboot.done"
+chk "Debian apt sources written" grep -q 'deb.debian.org' "$MNT/etc/apt/sources.list.d/debian.sources"
+chk "cdrom apt source disabled" bash -c "! grep -q '^deb cdrom' '$MNT/etc/apt/sources.list'"
+chk "login screen started on the installed system" test -d "$MNT/var/log/lightdm"
 echo "PASS (install): full install completed and the installed system looks right"
