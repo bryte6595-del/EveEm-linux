@@ -82,7 +82,7 @@ if have whiskermenu && have clock && have launcher; then
   # Logo + "EveEm" opens the search launcher (Rofi).
   LDIR1="$HOME/.config/xfce4/panel/launcher-71"
   mkdir -p "$LDIR1"
-  printf '[Desktop Entry]\nType=Application\nName=EveEm\nComment=Search apps and files\nExec=/usr/local/bin/eveem-launcher\nIcon=/usr/share/icons/hicolor/scalable/apps/eveem-mark.svg\nTerminal=false\n' > "$LDIR1/eveem-search.desktop"
+  printf '[Desktop Entry]\nType=Application\nName=EveEm\nComment=Search apps and files\nExec=/usr/local/bin/eveem-launcher\nIcon=/usr/share/icons/hicolor/48x48/apps/eveem.png\nTerminal=false\n' > "$LDIR1/eveem-search.desktop"
   setp /plugins/plugin-71 string launcher
   xfconf-query -c xfce4-panel -p /plugins/plugin-71/items -n -a -t string -s eveem-search.desktop >/dev/null 2>&1
   setp /plugins/plugin-71/show-label bool true; add 71
@@ -137,12 +137,16 @@ if have whiskermenu && have clock && have launcher; then
   # panel to appear, restart it, and start a fresh one if it is still not running afterwards.
   (
     for _ in $(seq 30); do pgrep -u "$(id -u)" -x xfce4-panel >/dev/null && break; sleep 1; done
+    # Quit the panel FIRST: a running panel rewrites its plugin files when it exits, which would
+    # overwrite the menu settings below. Write them while it is stopped, then start it again.
+    xfce4-panel -q >/dev/null 2>&1
+    for _ in $(seq 15); do pgrep -u "$(id -u)" -x xfce4-panel >/dev/null || break; sleep 1; done
     printf '%s\n' 'show-button-title=false' 'show-button-icon=false' \
       'launcher-show-description=false' \
       'favorites=chromium.desktop,com.visualstudio.CodeOSS.desktop,vlc.desktop,geany.desktop,openttd.desktop,pychess.desktop,kcheckers.desktop,org.gnome.Software.desktop,xfce4-terminal.desktop,thunar.desktop' \
       > "$HOME/.config/xfce4/panel/whiskermenu-70.rc"
-    xfce4-panel -r >/dev/null 2>&1
-    sleep 4
+    xfce4-panel >/dev/null 2>&1 &
+    sleep 5
     pgrep -u "$(id -u)" -x xfce4-panel >/dev/null || xfce4-panel >/dev/null 2>&1 &
   ) >/dev/null 2>&1 &
 fi
