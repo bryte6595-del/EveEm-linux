@@ -1,11 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 6 56 52">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
-<linearGradient id="orb" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#9AF0FF"/><stop offset=".55" stop-color="#5FB4FA"/><stop offset="1" stop-color="#7C7CFF"/></linearGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C99A45"/><stop offset=".5" stop-color="#F3D9A0"/><stop offset="1" stop-color="#D9B26A"/></linearGradient>
-<mask id="cres"><rect width="64" height="64" fill="#000"/><circle cx="32" cy="32" r="19" fill="#fff"/><circle cx="41" cy="24.5" r="16" fill="#000"/></mask>
+<clipPath id="tc"><rect x="2" y="2" width="60" height="60" rx="16"/></clipPath>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070B18"/><stop offset=".45" stop-color="#16203D"/><stop offset=".62" stop-color="#4A3340"/><stop offset=".72" stop-color="#C58A52"/><stop offset="1" stop-color="#0A0F1E"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E2AE"/><stop offset=".5" stop-color="#D9B26A"/><stop offset="1" stop-color="#9C722C"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#F2C679"/><stop offset="1" stop-color="#D58F43"/></radialGradient>
+<radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD596" stop-opacity=".75"/><stop offset=".5" stop-color="#E9A25B" stop-opacity=".25"/><stop offset="1" stop-color="#E9A25B" stop-opacity="0"/></radialGradient>
+<radialGradient id="star" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#DDF6FF"/><stop offset=".4" stop-color="#7CC8FF" stop-opacity=".6"/><stop offset="1" stop-color="#5FB4FA" stop-opacity="0"/></radialGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2338"/><stop offset="1" stop-color="#060912"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F3D9A0" stop-opacity="0"/><stop offset=".5" stop-color="#F3D9A0" stop-opacity=".95"/><stop offset="1" stop-color="#F3D9A0" stop-opacity="0"/></linearGradient>
 </defs>
-<rect width="64" height="64" fill="url(#orb)" mask="url(#cres)"/>
-<g transform="rotate(-24 32 32)">
-<path d="M6 32 A26 8.6 0 0 0 58 32" fill="none" stroke="url(#gold)" stroke-width="3.4" stroke-linecap="round"/>
+<g clip-path="url(#tc)">
+<rect width="64" height="64" fill="url(#sky)"/>
+<!-- stars -->
+<g fill="#E6ECF5"><circle cx="44" cy="12" r=".5" opacity=".8"/><circle cx="52" cy="19" r=".4" opacity=".6"/><circle cx="28" cy="9" r=".35" opacity=".7"/><circle cx="10" cy="22" r=".4" opacity=".6"/><circle cx="36" cy="17" r=".3" opacity=".5"/><circle cx="57" cy="9" r=".35" opacity=".5"/></g>
+<!-- evening star -->
+<!-- halo ring + sun -->
+<circle cx="32" cy="37" r="22" fill="url(#halo)"/>
+<circle cx="32" cy="37" r="17.5" fill="none" stroke="url(#gold)" stroke-width=".8" opacity=".7"/>
+<circle cx="32" cy="37" r="11" fill="url(#sun)"/>
+<!-- far and near ridges -->
+<path d="M0 40 L6 34 L11 37 L17 30 L23 36 L28 39 L36 39 L42 33 L48 37 L54 31 L60 35 L64 33 L64 42 L0 42Z" fill="#241F33"/>
+<path d="M0 42 L5 38 L10 40 L16 35 L22 40 L27 41 L37 41 L43 37 L49 41 L56 36 L64 40 L64 44 L0 44Z" fill="#0B1020"/>
+<path d="M22 40 L27 41 L37 41 L43 37" fill="none" stroke="url(#rim)" stroke-width=".7"/>
+<!-- water -->
+<rect y="41.5" width="64" height="23" fill="url(#water)"/>
+<rect x="18" y="43" width="28" height="1.3" rx=".65" fill="url(#gold)" opacity=".9"/>
+<rect x="21" y="46" width="22" height="1.1" rx=".55" fill="url(#gold)" opacity=".62"/>
+<rect x="24" y="48.8" width="16" height="1" rx=".5" fill="url(#gold)" opacity=".42"/>
+<rect x="27" y="51.4" width="10" height=".9" rx=".45" fill="url(#gold)" opacity=".26"/>
+<rect x="29.5" y="53.6" width="5" height=".8" rx=".4" fill="url(#gold)" opacity=".16"/>
+<rect x="8" y="44.6" width="9" height=".6" rx=".3" fill="#7CC8FF" opacity=".25"/><rect x="48" y="47.5" width="8" height=".6" rx=".3" fill="#7CC8FF" opacity=".2"/>
 </g>
+<rect x="2.8" y="2.8" width="58.4" height="58.4" rx="15.3" fill="none" stroke="url(#gold)" stroke-opacity=".55" stroke-width="1"/>
 </svg>

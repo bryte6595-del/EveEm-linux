@@ -22,7 +22,7 @@ setx xfwm4 /general/title_alignment string center
 setx xfwm4 /general/use_compositing bool true
 
 # --- wallpaper (Eclipse) on every monitor and workspace ----------------------------------------
-WALLPAPER=/usr/share/backgrounds/eveem/eveem-ridgeline.jpg
+WALLPAPER=/usr/share/backgrounds/eveem/eveem-dusk.jpg
 if [ -r "$WALLPAPER" ]; then
   # A fresh session has no wallpaper settings for this screen yet, so create them for every
   # connected output (names like LVDS-1 or eDP-1) and for the generic monitor0, on each workspace.

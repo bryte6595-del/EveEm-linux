@@ -48,7 +48,7 @@ else:
                 diag.append("$ " + c + "\n" + run(c, "DIAG", 25))
         wp = False; end = time.time() + (120 if fast else 600)
         while time.time() < end and not wp:
-            wp = "WP_0_END" in run("grep -q eveem-ridgeline /home/eveem/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml", "WP")
+            wp = "WP_0_END" in run("grep -q eveem-dusk /home/eveem/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml", "WP")
             if not wp: pump(10)
         check("EveEm Eclipse wallpaper is applied at first login", wp)
         check("Wi-Fi helper installed (wpasupplicant)", "PK_0_END" in run("dpkg -s wpasupplicant >/dev/null 2>&1", "PK"))

@@ -69,8 +69,8 @@ grep -Fq 'VERSION_CODENAME=trixie' <<< "$OS_RELEASE" || fail 'Live filesystem is
 grep -Fq 'ID_LIKE=debian' <<< "$OS_RELEASE" || fail 'Live filesystem is not declared as Debian-based.'
 grep -Fq 'NAME="EveEm"' <<< "$OS_RELEASE" || fail 'Live filesystem os-release is not EveEm.'
 
-unsquashfs -cat build/filesystem.squashfs usr/share/backgrounds/eveem/eveem-ridgeline.jpg >/dev/null || fail 'EveEm wallpaper is missing from live filesystem.'
-for w in eveem-aurora.jpg eveem-eclipse.jpg eveem-haze.jpg; do
+unsquashfs -cat build/filesystem.squashfs usr/share/backgrounds/eveem/eveem-dusk.jpg >/dev/null || fail 'EveEm wallpaper is missing from live filesystem.'
+for w in eveem-night.jpg eveem-planet.jpg; do
   unsquashfs -cat build/filesystem.squashfs "usr/share/backgrounds/eveem/$w" >/dev/null || fail "EveEm wallpaper $w is missing from live filesystem."
 done
 unsquashfs -cat build/filesystem.squashfs usr/share/icons/hicolor/scalable/apps/eveem.svg >/dev/null || fail 'EveEm logo is missing from live filesystem.'
