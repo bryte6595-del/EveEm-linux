@@ -13,6 +13,9 @@ for id in xfce4-about xfce4-appfinder xfce4-run xfce4-dict xfce4-mail-reader xfc
     > "/usr/local/share/applications/$id.desktop"
 done
 
+# Avahi (network name discovery) is not used by anything in EveEm; leaving it off saves a little memory and boot time.
+systemctl disable avahi-daemon.service avahi-daemon.socket >/dev/null 2>&1 || true
+
 # The login screen runs as the "lightdm" user, so its style file must belong to that user.
 if [ -d /var/lib/lightdm ] && id lightdm >/dev/null 2>&1; then
   chown -R lightdm:lightdm /var/lib/lightdm/.config 2>/dev/null || true
