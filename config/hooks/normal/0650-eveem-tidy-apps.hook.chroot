@@ -1,0 +1,19 @@
+#!/bin/sh
+# Hide duplicate and technical entries from the app menus (the programs stay installed and still run
+# from a terminal). A copy with NoDisplay=true in /usr/local/share/applications wins over the original.
+set -e
+mkdir -p /usr/local/share/applications
+for id in xfce4-about xfce4-appfinder xfce4-run xfce4-dict xfce4-mail-reader xfce4-web-browser \
+          xfce4-file-manager xfce4-terminal-emulator thunar-bulk-rename nm-connection-editor \
+          debian-xterm debian-uxterm vim htop rofi rofi-theme-selector plank \
+          xfce-wmtweaks-settings xfce4-color-settings; do
+  f="/usr/share/applications/$id.desktop"
+  [ -f "$f" ] || continue
+  grep -v '^NoDisplay=' "$f" | sed '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' \
+    > "/usr/local/share/applications/$id.desktop"
+done
+
+# The login screen runs as the "lightdm" user, so its style file must belong to that user.
+if [ -d /var/lib/lightdm ] && id lightdm >/dev/null 2>&1; then
+  chown -R lightdm:lightdm /var/lib/lightdm/.config 2>/dev/null || true
+fi

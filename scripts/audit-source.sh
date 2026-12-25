@@ -18,6 +18,8 @@ for w in glow violet planet; do
   [ -s config/includes.chroot/usr/share/backgrounds/eveem/eveem-$w.jpg ] || fail "wallpaper $w missing"
 done
 [ -s config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf ] || fail 'LightDM branding missing'
+[ -s config/includes.chroot/var/lib/lightdm/.config/gtk-3.0/gtk.css ] || fail 'login screen style missing'
+[ -x config/hooks/normal/0650-eveem-tidy-apps.hook.chroot ] || fail 'app-menu tidy hook missing'
 [ -s .github/workflows/build-iso.yml ] || fail 'GitHub Actions workflow missing'
 [ -s scripts/build-github.sh ] || fail 'GitHub build script missing'
 
@@ -25,7 +27,7 @@ sh -n auto/config || fail 'auto/config syntax error'
 sh -n scripts/audit-source.sh || fail 'audit script syntax error'
 sh -n scripts/build.sh || fail 'local build script syntax error'
 bash -n config/includes.chroot/usr/local/bin/eveem-desktop-setup || fail 'desktop setup script syntax error'
-for f in eveem-launcher eveem-refresh eveem-touchpad; do
+for f in eveem-launcher eveem-refresh eveem-touchpad eveem-dock-start; do
   [ -x config/includes.chroot/usr/local/bin/$f ] || fail "$f missing or not executable"
   sh -n config/includes.chroot/usr/local/bin/$f || fail "$f syntax error"
 done
@@ -44,6 +46,10 @@ done
 [ -s config/includes.chroot/usr/share/eveem/rofi/eveem.rasi ] || fail 'launcher theme missing'
 [ -s config/includes.chroot/usr/share/plank/themes/EveEm/dock.theme ] || fail 'dock theme missing'
 bash -n scripts/build-github.sh || fail 'GitHub build script syntax error'
+
+if grep -rn '✦' config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/eveem >/dev/null 2>&1; then
+  fail 'sparkle character found in the launcher (no stars wanted)'
+fi
 
 DUPES=$(awk '!/^[[:space:]]*#/ && NF {print $1}' config/package-lists/eveem.list.chroot | sort | uniq -d)
 [ -z "$DUPES" ] || fail "duplicate package entries: $DUPES"

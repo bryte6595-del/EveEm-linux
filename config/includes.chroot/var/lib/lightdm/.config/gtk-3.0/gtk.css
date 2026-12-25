@@ -1,0 +1,72 @@
+/* EveEm login screen style (read by the greeter, which runs as the lightdm user). */
+#panel_window {
+  background-color: rgba(8, 13, 26, 0.55);
+  color: #E6ECF5;
+  box-shadow: none;
+  border: none;
+}
+/* The login screen has no compositor, so the window stays solid and square; the parts inside are rounded. */
+#login_window {
+  background-color: #0E1526;
+  background-image: none;
+  border: 1px solid #8C7440;
+  border-radius: 0;
+  box-shadow: none;
+}
+#login_window frame, #login_window box, #login_window grid, #login_window buttonbox {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+#login_window entry {
+  background-color: #18233A;
+  background-image: none;
+  color: #E6ECF5;
+  border: 1px solid #26334D;
+  border-radius: 10px;
+  padding: 7px 10px;
+  box-shadow: none;
+}
+#login_window entry:focus {
+  border-color: #D9B26A;
+}
+#login_window button {
+  background-image: none;
+  background-color: #1B2740;
+  color: #E6ECF5;
+  border: 1px solid #26334D;
+  border-radius: 10px;
+  padding: 6px 16px;
+  box-shadow: none;
+  text-shadow: none;
+}
+#login_window button:hover {
+  background-color: #26334D;
+}
+#login_window #login_button {
+  background-color: #D9B26A;
+  color: #121B2E;
+  border-color: #D9B26A;
+}
+#login_window #login_button:hover {
+  background-color: #E8C98B;
+}
+#user_image_border {
+  border: 2px solid #D9B26A;
+  border-radius: 14px;
+  background-color: rgba(8, 13, 26, 0.6);
+  padding: 2px;
+}
+/* The "password incorrect" banner */
+#login_window infobar, #login_window infobar.info, #login_window infobar.error, #login_window infobar.warning {
+  background-color: #2A2416;
+  background-image: none;
+  border: none;
+  border-radius: 10px;
+  box-shadow: none;
+}
+#login_window infobar label, #message_label {
+  color: #F3D9A0;
+  background-color: transparent;
+}

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts the dock. On the very first login it waits (up to 40 s) until the setup has written the dock layout,
+# otherwise the dock would appear with the wrong order of icons.
+n=0
+while [ ! -e "$HOME/.config/eveem/setup-v5.done" ] && [ ! -e "$HOME/.config/eveem/dock.ready" ] && [ "$n" -lt 40 ]; do
+  sleep 1
+  n=$((n + 1))
+done
+sleep 1
+exec plank

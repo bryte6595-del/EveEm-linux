@@ -198,7 +198,6 @@ class Popup(Gtk.Window):
         vis = screen.get_rgba_visual()
         if vis is not None:
             self.set_visual(vis)
-        self.set_app_paintable(True)
         prov = Gtk.CssProvider()
         prov.load_from_data(CSS)
         Gtk.StyleContext.add_provider_for_screen(screen, prov, Gtk.STYLE_PROVIDER_PRIORITY_USER)
