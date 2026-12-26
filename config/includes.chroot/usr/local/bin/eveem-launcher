@@ -4,7 +4,7 @@ if pgrep -x rofi >/dev/null 2>&1; then pkill -x rofi; exit 0; fi
 ICONS=$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)
 rofi -show drun -show-icons -icon-theme "${ICONS:-Adwaita}" \
   -drun-match-fields "name,generic,exec,categories,keywords" \
-  -matching fuzzy -sort -display-drun "✦" \
+  -matching fuzzy -sort -display-drun "" \
   -theme /usr/share/eveem/rofi/eveem.rasi
 # Exit code 0 means an app was picked: say so, because older computers take a few seconds to open it.
 if [ $? -eq 0 ]; then

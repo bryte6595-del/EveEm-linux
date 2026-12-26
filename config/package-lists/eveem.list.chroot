@@ -92,3 +92,7 @@ plymouth
 
 # Needed by live-config to create the live user (apt recommends are disabled)
 user-setup
+
+# Battery saver and restore points
+tlp
+timeshift

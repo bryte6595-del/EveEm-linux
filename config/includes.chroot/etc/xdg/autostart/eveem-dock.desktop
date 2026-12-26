@@ -2,7 +2,7 @@
 Type=Application
 Name=EveEm dock
 Comment=The EveEm dock
-Exec=sh -c "sleep 4; exec plank"
+Exec=/usr/local/bin/eveem-dock-start
 OnlyShowIn=XFCE;
 Terminal=false
 NoDisplay=true

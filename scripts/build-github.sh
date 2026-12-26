@@ -13,7 +13,7 @@ echo "== Install Debian Trixie build tools =="
 apt-get update
 apt-get install -y --no-install-recommends \
   live-build debootstrap ca-certificates xorriso squashfs-tools \
-  dosfstools mtools grub-pc-bin grub-efi-amd64-bin file libxml2-utils
+  dosfstools mtools grub-common grub-pc-bin grub-efi-amd64-bin file libxml2-utils
 
 for cmd in apt-get lb xorriso sha256sum stat grep xmllint unsquashfs; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Required command not found: $cmd"
@@ -32,6 +32,10 @@ printf 'Builder: Debian Trixie container\n' >> build/build-info.txt
 rm -f ./*.iso build/*.iso build/SHA256SUMS build/boot-report.txt build/live-directory.txt build/filesystem.squashfs
 rm -f config/binary config/bootstrap config/chroot config/common config/source
 find config/hooks -type f ! -name '*eveem*' -delete 2>/dev/null || true
+
+echo "== Boot menu font =="
+# Without this file the boot menu prints "unicode.pf2 not found" for a moment before it draws.
+install -D -m 0644 /usr/share/grub/unicode.pf2 config/bootloaders/grub-pc/fonts/unicode.pf2 || fail 'GRUB font not found in the build container.'
 
 echo "== Configure and build the live system =="
 lb config
@@ -69,8 +73,8 @@ grep -Fq 'VERSION_CODENAME=trixie' <<< "$OS_RELEASE" || fail 'Live filesystem is
 grep -Fq 'ID_LIKE=debian' <<< "$OS_RELEASE" || fail 'Live filesystem is not declared as Debian-based.'
 grep -Fq 'NAME="EveEm"' <<< "$OS_RELEASE" || fail 'Live filesystem os-release is not EveEm.'
 
-unsquashfs -cat build/filesystem.squashfs usr/share/backgrounds/eveem/eveem-ridgeline.jpg >/dev/null || fail 'EveEm wallpaper is missing from live filesystem.'
-for w in eveem-aurora.jpg eveem-eclipse.jpg eveem-haze.jpg; do
+unsquashfs -cat build/filesystem.squashfs usr/share/backgrounds/eveem/eveem-glow.jpg >/dev/null || fail 'EveEm wallpaper is missing from live filesystem.'
+for w in eveem-violet.jpg eveem-planet.jpg; do
   unsquashfs -cat build/filesystem.squashfs "usr/share/backgrounds/eveem/$w" >/dev/null || fail "EveEm wallpaper $w is missing from live filesystem."
 done
 unsquashfs -cat build/filesystem.squashfs usr/share/icons/hicolor/scalable/apps/eveem.svg >/dev/null || fail 'EveEm logo is missing from live filesystem.'
@@ -101,6 +105,7 @@ cmp -s build/splash.png config/bootloaders/grub-pc/splash.png || fail 'GRUB spla
 REFS=$(grep -E '^[[:space:]]*(linux|initrd)[[:space:]]' build/grub.cfg | awk '{print $2}' | grep '^/' | sort -u)
 [ -n "$REFS" ] || fail 'grub.cfg references no kernel or initrd.'
 for f in $REFS; do grep -Fxq "'$f'" build/iso-files.txt || fail "grub.cfg references $f but it is not on the ISO."; done
+grep -Fxq "'/boot/grub/fonts/unicode.pf2'" build/iso-files.txt && echo 'PASS: boot menu font is on the ISO' || echo 'WARNING: the boot menu font is missing from the ISO'
 echo "GRUB references verified: $(echo $REFS | wc -w) files exist"
 # Installer: its kernel version must match the module packages shipped on the ISO.
 xorriso -osirrox on -indev "$ISO_OUT" -extract /install/gtk/vmlinuz build/di-vmlinuz >/dev/null 2>&1 || fail 'Installer kernel missing.'

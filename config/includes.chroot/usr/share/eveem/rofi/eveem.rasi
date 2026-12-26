@@ -3,11 +3,12 @@
     bg-alt:    #18233Aff;
     fg:        #E6ECF5ff;
     fg-dim:    #8FA0BDff;
-    accent:    #4CC9F0ff;
+    accent:    #D9B26Aff;
     line:      #26334Dff;
     background-color: transparent;
     text-color: @fg;
     spacing: 0;
+    font: "Inter 12";
 }
 window {
     location: center;
@@ -27,14 +28,12 @@ inputbar {
     padding: 12px 14px;
     border-radius: 12px;
     background-color: @bg-alt;
-    children: [ prompt, entry ];
+    children: [ entry ];
     spacing: 10px;
 }
-prompt {
-    text-color: @accent;
-}
 entry {
-    placeholder: "Search apps, or scroll to browse";
+    placeholder: "Search apps and settings";
+    cursor-color: @accent;
     placeholder-color: @fg-dim;
 }
 listview {
@@ -66,5 +65,5 @@ element-icon {
 }
 element-text {
     vertical-align: 0.5;
-    highlight: bold #4CC9F0;
+    highlight: bold #D9B26A;
 }
