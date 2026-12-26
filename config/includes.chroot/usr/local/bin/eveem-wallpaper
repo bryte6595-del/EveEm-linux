@@ -19,7 +19,8 @@ def set_wallpaper(path):
 class Picker(Gtk.Window):
     def __init__(self):
         super().__init__(title="Wallpaper")
-        self.set_default_size(720, 440)
+        self.set_default_size(720, 400)
+        self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name("preferences-desktop-wallpaper")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         box.set_border_width(12)
@@ -34,7 +35,8 @@ class Picker(Gtk.Window):
         view = Gtk.IconView(model=self.store)
         view.set_pixbuf_column(0)
         view.set_text_column(1)
-        view.set_item_width(210)
+        view.set_item_width(220)
+        view.set_columns(3)
         view.connect("item-activated", self.on_pick)
         scroll.add(view)
         files = []
