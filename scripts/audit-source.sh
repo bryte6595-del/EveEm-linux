@@ -33,7 +33,10 @@ for f in eveem-launcher eveem-refresh eveem-touchpad eveem-dock-start; do
 done
 [ -x config/includes.chroot/usr/local/bin/eveem-quick-settings ] || fail 'eveem-quick-settings missing or not executable'
 if command -v python3 >/dev/null 2>&1; then
-  python3 -m py_compile config/includes.chroot/usr/local/bin/eveem-quick-settings || fail 'eveem-quick-settings syntax error'
+  for py in eveem-quick-settings eveem-welcome eveem-wallpaper; do
+    [ -x config/includes.chroot/usr/local/bin/$py ] || fail "$py missing or not executable"
+    python3 -m py_compile config/includes.chroot/usr/local/bin/$py || fail "$py syntax error"
+  done
   rm -rf config/includes.chroot/usr/local/bin/__pycache__
 else
   echo 'NOTE: python3 not available here; skipping the eveem-quick-settings syntax check'

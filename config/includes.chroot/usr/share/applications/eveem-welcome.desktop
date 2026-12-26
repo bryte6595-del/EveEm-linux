@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to EveEm
+Comment=Wi-Fi, wallpaper, apps and tips
+Exec=/usr/local/bin/eveem-welcome
+Icon=eveem
+Terminal=false
+Categories=System;

@@ -57,7 +57,7 @@ else:
             au = "AU_0_END" in run("pgrep -u eveem -x pipewire >/dev/null && pgrep -u eveem -x wireplumber >/dev/null", "AU")
             if not au: pump(10)
         check("audio server running (pipewire + wireplumber)", au)
-        for pkg in ("vlc", "geany", "openttd", "openttd-opengfx", "pychess", "gnuchess", "kcheckers", "gnome-software", "flatpak", "synaptic"):
+        for pkg in ("vlc", "geany", "openttd", "openttd-opengfx", "pychess", "gnuchess", "kcheckers", "gnome-software", "flatpak", "synaptic", "tlp", "timeshift"):
             check(f"package installed: {pkg}", "PKG_0_END" in run(f"dpkg -s {pkg} >/dev/null 2>&1", "PKG"))
         check("Flathub store source configured (info)", "FH_0_END" in run("flatpak remotes 2>/dev/null | grep -q flathub", "FH"))
         check("compressed RAM swap active (info)", "ZR_0_END" in run("grep -q zram /proc/swaps", "ZR"))
