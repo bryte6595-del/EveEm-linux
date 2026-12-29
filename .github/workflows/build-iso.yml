@@ -3,7 +3,7 @@ name: Build EveEm ISO
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, eveem-0.5.0-base ]
   pull_request:
     branches: [ main ]
 
