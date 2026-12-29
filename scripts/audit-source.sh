@@ -19,6 +19,7 @@ for w in glow violet planet; do
 done
 [ -s config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf ] || fail 'LightDM branding missing'
 [ -s config/includes.chroot/var/lib/lightdm/.config/gtk-3.0/gtk.css ] || fail 'login screen style missing'
+[ -s config/includes.chroot/etc/sysctl.d/90-eveem.conf ] || fail 'sysctl tuning missing'
 [ -x config/hooks/normal/0650-eveem-tidy-apps.hook.chroot ] || fail 'app-menu tidy hook missing'
 [ -s .github/workflows/build-iso.yml ] || fail 'GitHub Actions workflow missing'
 [ -s scripts/build-github.sh ] || fail 'GitHub build script missing'
