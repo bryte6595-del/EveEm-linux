@@ -18,6 +18,18 @@ xfce4-pulseaudio-plugin
 wpasupplicant
 iw
 wireless-regdb
+# Bluetooth, removable storage and common Windows/Linux disk formats
+bluez
+blueman
+rfkill
+udisks2
+gvfs
+gvfs-backends
+gvfs-fuse
+dosfstools
+exfatprogs
+ntfs-3g
+usbutils
 xfce4-whiskermenu-plugin
 xfce4-goodies
 arc-theme
