@@ -92,6 +92,11 @@ unsquashfs -cat build/filesystem.squashfs etc/xdg/autostart/eveem-desktop-setup.
 
 unsquashfs -cat build/filesystem.squashfs var/lib/dpkg/status > build/dpkg-status.txt 2>/dev/null || fail 'Cannot read the package database from the live filesystem.'
 grep -Eq '^Package: user-setup$' build/dpkg-status.txt || fail 'user-setup is not installed: live-config would not create the live user.'
+for package in network-manager wpasupplicant bluez udisks2 gvfs gvfs-backends gvfs-fuse dosfstools exfatprogs ntfs-3g usbutils chromium file-roller geany; do
+  grep -Eq "^Package: ${package}$" build/dpkg-status.txt || fail "${package} is missing from the built live image."
+  awk -v p="${package}" '$1=="Package:"{c=($2==p)} c&&$1=="Status:"{print $0}' build/dpkg-status.txt | grep -q 'install ok installed' || fail "${package} is not installed in the built live image."
+done
+echo 'PASS: core network, Bluetooth, removable-storage, filesystem and desktop apps are installed in the live image.'
 rm -f build/dpkg-status.txt
 
 # Every kernel/initrd referenced by the GRUB menu must exist on the ISO.

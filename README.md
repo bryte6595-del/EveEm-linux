@@ -23,6 +23,3 @@ The build performs a source audit, validates XML, builds in Debian Trixie, check
 
 A successful cloud build proves that the image was assembled and passed the listed structural checks. It does not prove that a physical PC boots, that every device works, or that installation completes. See [docs/RELEASE-GATES.md](docs/RELEASE-GATES.md).
 
-## Project
-
-https://github.com/bryte6595-del/kestrel-linux

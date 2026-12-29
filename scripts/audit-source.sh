@@ -62,8 +62,22 @@ if grep -nE '^(ubuntu-desktop|ubuntu-minimal|linux-generic)([[:space:]]|$)' conf
   fail 'Ubuntu-specific package found in Debian package list'
 fi
 
+# Keep essential desktop, networking, Bluetooth and removable-storage support explicit.
+for p in chromium network-manager network-manager-applet nm-connection-editor wpasupplicant \
+         bluez blueman rfkill udisks2 gvfs gvfs-backends gvfs-fuse dosfstools exfatprogs \
+         ntfs-3g usbutils file-roller geany user-setup; do
+  grep -qx "$p" config/package-lists/eveem.list.chroot || fail "required package missing: $p"
+done
+
+# Keep firmware coverage explicit; package presence is checked again in the built image.
+for p in firmware-iwlwifi firmware-brcm80211 firmware-realtek firmware-atheros firmware-misc-nonfree; do
+  grep -qx "$p" config/package-lists/eveem.list.chroot || fail "firmware package missing: $p"
+done
+
 echo 'PASS: required source and branding files present'
 echo 'PASS: shell syntax'
 echo 'PASS: no duplicate package entries'
+echo 'PASS: essential browser, network, Bluetooth, storage and file-format packages listed'
+echo 'PASS: common firmware package entries listed'
 grep -q '^user-setup$' config/package-lists/eveem.list.chroot || fail 'user-setup missing: live user would not be created'
 echo 'NOTE: static audit only; it does not build or boot an ISO'

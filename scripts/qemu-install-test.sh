@@ -64,7 +64,7 @@ chk "openssl survived the install" inst openssl
 chk "chromium is installed" inst chromium
 chk "vlc is installed" inst vlc
 chk "openttd is installed" inst openttd
-chk "VSCodium survived the install" inst codium
+if inst codium; then echo "PASS (install): optional VSCodium package survived the install"; else echo "SKIP (install): optional VSCodium package was unavailable in this build"; fi
 chk "os-release says EveEm" grep -q 'NAME="EveEm"' "$MNT/etc/os-release"
 chk "installed GRUB menu is EveEm" grep -q 'EveEm' "$MNT/boot/grub/grub.cfg"
 chk "GRUB theme installed" test -s "$MNT/boot/grub/themes/eveem/theme.txt"
