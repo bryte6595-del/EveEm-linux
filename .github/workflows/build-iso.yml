@@ -3,6 +3,8 @@ name: Build EveEm ISO
 on:
   workflow_dispatch:
   push:
+    branches: [ main, eveem-0.5.0-base ]
+  pull_request:
     branches: [ main ]
 
 permissions:
@@ -49,7 +51,7 @@ jobs:
         run: sudo bash scripts/qemu-install-test.sh build/eveem-amd64.iso build/qemu-install
 
       - name: Publish the ISO as one file on the Releases page
-        if: success()
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
