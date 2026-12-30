@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Password prompts
+Comment=Lets apps ask for your password when they need it
+Exec=/usr/local/bin/eveem-later 2 lxpolkit
+OnlyShowIn=XFCE;
+NoDisplay=true

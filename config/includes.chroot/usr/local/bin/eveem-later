@@ -1,0 +1,5 @@
+#!/bin/sh
+# eveem-later SECONDS COMMAND...  : start a program a few seconds after login, so the desktop itself appears sooner.
+sleep "$1"
+shift
+exec "$@"

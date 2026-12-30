@@ -2,3 +2,21 @@
 .xfce4-panel button, .xfce4-panel button.flat {
   padding-left: 8px; padding-right: 8px; margin-left: 3px; margin-right: 3px; min-width: 0;
 }
+
+/* The dock (the bottom panel): a floating rounded bar with a faint gold edge. */
+.panel-3 {
+  background-color: rgba(10, 16, 32, 0.88);
+  background-image: none;
+  border: 1px solid rgba(217, 178, 106, 0.35);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.panel-3 button, .panel-3 button.flat {
+  padding: 4px 9px;
+  margin: 3px 2px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.panel-3 button:hover {
+  background-color: rgba(217, 178, 106, 0.18);
+}

@@ -78,7 +78,7 @@ for w in eveem-violet.jpg eveem-planet.jpg; do
   unsquashfs -cat build/filesystem.squashfs "usr/share/backgrounds/eveem/$w" >/dev/null || fail "EveEm wallpaper $w is missing from live filesystem."
 done
 unsquashfs -cat build/filesystem.squashfs usr/share/icons/hicolor/scalable/apps/eveem.svg >/dev/null || fail 'EveEm logo is missing from live filesystem.'
-for b in usr/bin/chromium usr/bin/plank usr/bin/rofi; do
+for b in usr/bin/chromium usr/bin/lxpolkit usr/bin/rofi; do
   unsquashfs -cat build/filesystem.squashfs "$b" >/dev/null 2>&1 || fail "$b is missing from live filesystem."
 done
 unsquashfs -l build/filesystem.squashfs > build/squashfs-list.txt 2>/dev/null || true
