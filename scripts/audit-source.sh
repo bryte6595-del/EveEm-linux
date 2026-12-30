@@ -28,7 +28,7 @@ sh -n auto/config || fail 'auto/config syntax error'
 sh -n scripts/audit-source.sh || fail 'audit script syntax error'
 sh -n scripts/build.sh || fail 'local build script syntax error'
 bash -n config/includes.chroot/usr/local/bin/eveem-desktop-setup || fail 'desktop setup script syntax error'
-for f in eveem-launcher eveem-refresh eveem-touchpad eveem-dock-start; do
+for f in eveem-launcher eveem-refresh eveem-touchpad eveem-later; do
   [ -x config/includes.chroot/usr/local/bin/$f ] || fail "$f missing or not executable"
   sh -n config/includes.chroot/usr/local/bin/$f || fail "$f syntax error"
 done
@@ -48,7 +48,6 @@ for h in config/hooks/normal/*.hook.chroot; do
 done
 [ -s config/includes.chroot/usr/share/plymouth/themes/eveem/eveem.script ] || fail 'boot screen theme missing'
 [ -s config/includes.chroot/usr/share/eveem/rofi/eveem.rasi ] || fail 'launcher theme missing'
-[ -s config/includes.chroot/usr/share/plank/themes/EveEm/dock.theme ] || fail 'dock theme missing'
 bash -n scripts/build-github.sh || fail 'GitHub build script syntax error'
 
 if grep -rn '✦' config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/eveem >/dev/null 2>&1; then

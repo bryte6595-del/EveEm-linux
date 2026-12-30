@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=NetworkManager Applet
+Comment=Network icon, started a moment after the desktop
+Exec=/usr/local/bin/eveem-later 4 nm-applet
+NotShowIn=KDE;GNOME;
+NoDisplay=true

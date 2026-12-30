@@ -1,27 +1,13 @@
 #!/bin/bash
 # EveEm first-login setup: applies the EveEm look once per user, so later changes the user makes are kept.
-# To apply it again:  rm ~/.config/eveem/setup-v5.done  and log in again.
+# To apply it again:  rm ~/.config/eveem/setup-v6.done  and log in again.
 set -u
 
-MARK="$HOME/.config/eveem/setup-v5.done"
+MARK="$HOME/.config/eveem/setup-v6.done"
 [ -e "$MARK" ] && exit 0
 command -v xfconf-query >/dev/null 2>&1 || exit 0
 sleep 2
 mkdir -p "$HOME/.config/eveem"
-
-# --- dock (Plank) -------------------------------------------------------------------------------
-if command -v dconf >/dev/null 2>&1; then
-  D=/net/launchpad/plank/docks/dock1
-  dconf write $D/position "'bottom'"
-  dconf write $D/alignment "'center'"
-  dconf write $D/theme "'EveEm'"
-  dconf write $D/icon-size 44
-  dconf write $D/hide-mode "'intelligent'"
-  dconf write $D/zoom-enabled false
-  dconf write $D/dock-items "['thunar.dockitem', 'chromium.dockitem', 'codium.dockitem', 'vlc.dockitem', 'software.dockitem', 'terminal.dockitem', 'settings.dockitem']"
-fi
-# Tell the dock (which waits for this on the very first login) that its layout is in place.
-touch "$HOME/.config/eveem/dock.ready"
 
 setx() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" >/dev/null 2>&1 || xfconf-query -c "$1" -p "$2" -t "$3" -s "$4" >/dev/null 2>&1 || true; }
 
@@ -84,7 +70,19 @@ if have whiskermenu && have clock && have launcher; then
   # Top-left: the EveEm logo and name. Clicking it (or pressing the Super key) opens the apps menu;
   # Super+Space opens the quick search.
   setp /plugins/plugin-70 string whiskermenu; add 70
-  setp /plugins/plugin-72 string separator; setp /plugins/plugin-72/expand bool true; setp /plugins/plugin-72/style uint 0; add 72
+  # Open windows as small icons next to the logo (this is what shows which apps are running).
+  if have tasklist; then
+    setp /plugins/plugin-72 string tasklist
+    setp /plugins/plugin-72/show-labels bool false
+    setp /plugins/plugin-72/grouping uint 0
+    setp /plugins/plugin-72/flat-buttons bool true
+    setp /plugins/plugin-72/show-handle bool false
+  else
+    setp /plugins/plugin-72 string separator; setp /plugins/plugin-72/expand bool true; setp /plugins/plugin-72/style uint 0
+  fi
+  add 72
+  # An icon-only window list does not stretch, so this invisible spacer pushes the right-hand icons to the edge.
+  setp /plugins/plugin-74 string separator; setp /plugins/plugin-74/expand bool true; setp /plugins/plugin-74/style uint 0; add 74
 
   if have statusnotifier; then setp /plugins/plugin-75 string statusnotifier; add 75; fi
   if have systray; then setp /plugins/plugin-76 string systray; setp /plugins/plugin-76/show-frame bool false; setp /plugins/plugin-76/square-icons bool true; add 76; fi
@@ -111,7 +109,25 @@ if have whiskermenu && have clock && have launcher; then
   setp /plugins/plugin-73/mode uint 2
   setp /plugins/plugin-73/digital-layout uint 1
   setp /plugins/plugin-73/digital-time-format string '%a %d %b · %H:%M'
-  xfconf-query -c xfce4-panel -p /panels -n -a -t int -s 1 -t int -s 2 >/dev/null 2>&1
+
+  # The dock: a second panel along the bottom holding the app icons. It runs inside the same panel
+  # process as the top bar, so it costs almost no extra memory (the old Plank dock needed about 90 MB).
+  SH=$(xrandr --query 2>/dev/null | awk '/ connected/ { for (i=1;i<=NF;i++) if ($i ~ /^[0-9]+x[0-9]+\+/) { split($i,a,"x"); split(a[2],b,"+"); print b[1]; exit } }' | head -1)
+  SH=${SH:-800}
+  DOCKIDS=""
+  n=90
+  for app in thunar chromium com.visualstudio.CodeOSS vlc org.gnome.Software xfce4-terminal xfce-settings-manager; do
+    [ -f "/usr/share/applications/$app.desktop" ] || continue
+    ldir="$HOME/.config/xfce4/panel/launcher-$n"
+    mkdir -p "$ldir"
+    cp "/usr/share/applications/$app.desktop" "$ldir/$app.desktop"
+    setp /plugins/plugin-$n string launcher
+    xfconf-query -c xfce4-panel -p /plugins/plugin-$n/items -n -a -t string -s "$app.desktop" >/dev/null 2>&1
+    setp /plugins/plugin-$n/show-label bool false
+    DOCKIDS="$DOCKIDS -t int -s $n"
+    n=$((n + 1))
+  done
+  xfconf-query -c xfce4-panel -p /panels -n -a -t int -s 1 -t int -s 2 -t int -s 3 >/dev/null 2>&1
   setp /panels/panel-2/position string "p=0;x=$CX;y=0"
   setp /panels/panel-2/length uint $CLOCKPCT
   setp /panels/panel-2/length-adjust bool false
@@ -121,6 +137,17 @@ if have whiskermenu && have clock && have launcher; then
   setp /panels/panel-2/position-locked bool true
   xfconf-query -c xfce4-panel -p /panels/panel-2/background-rgba -n -a -t double -s 0.039 -t double -s 0.063 -t double -s 0.125 -t double -s 0.95 >/dev/null 2>&1
   xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids -n -a -t int -s 73 >/dev/null 2>&1
+
+  setp /panels/panel-3/position string "p=0;x=$CX;y=$((SH - 34))"
+  setp /panels/panel-3/length uint 10
+  setp /panels/panel-3/length-adjust bool true
+  setp /panels/panel-3/size uint 52
+  setp /panels/panel-3/icon-size uint 36
+  setp /panels/panel-3/dark-mode bool true
+  setp /panels/panel-3/background-style uint 0
+  setp /panels/panel-3/position-locked bool true
+  # shellcheck disable=SC2086
+  [ -n "$DOCKIDS" ] && xfconf-query -c xfce4-panel -p /panels/panel-3/plugin-ids -n -a $DOCKIDS >/dev/null 2>&1
 
   # shellcheck disable=SC2086
   xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -n -a $IDS >/dev/null 2>&1

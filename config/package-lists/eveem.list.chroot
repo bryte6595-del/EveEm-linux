@@ -36,7 +36,6 @@ arc-theme
 papirus-icon-theme
 fonts-inter
 dmz-cursor-theme
-plank
 rofi
 python3-gi
 gir1.2-gtk-3.0
@@ -108,3 +107,4 @@ user-setup
 # Battery saver and restore points
 tlp
 timeshift
+lxpolkit
